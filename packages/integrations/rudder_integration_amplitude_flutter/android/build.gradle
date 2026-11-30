@@ -25,5 +25,5 @@ dependencies {
     implementation 'com.rudderstack.android.integration:amplitude:[1.1.1, 2.0.0)'
     // Amplitude SDK Dependencies
     implementation 'com.amplitude:android-sdk:2.25.2'
-    implementation 'com.squareup.okhttp3:okhttp:4.2.2'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
 }
