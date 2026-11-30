@@ -1,6 +1,6 @@
 # Native dependency inventory
 
-The workflow uses Flutter 3.41.9, JDK 17, and the example's existing AGP 8.8 / Gradle 8.10.2 / Kotlin 1.8.10 toolchain. Flutter 3.47.3 rejects this wrapper, so dependency resolution uses a compatible Flutter version without upgrading the SDK build.
+The workflow uses Flutter 3.50.1, JDK 17, and the example's AGP 9.5.3 / Gradle 9.6.1 / Kotlin 2.4.20 toolchain. Passing `-Pflutter.internal.agpVersion=9.5.3` aligns Flutter's included `flutter_tools/gradle` build with the same AGP version instead of its default `9.1.1`.
 
 The single generated consumer at `.dependency-consumers/local` uses the example's Android project. Its manifest selects every current local package and overrides transitive published selections with those sources. A guard checks all ten local Android plugins, including Kochava. Generated files are ignored; checked-in example inputs are never rewritten.
 
