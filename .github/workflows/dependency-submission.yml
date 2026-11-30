@@ -84,7 +84,7 @@ jobs:
       - name: Set up Flutter
         uses: ./.github/actions/setup-flutter
         with:
-          version: '3.41.9'
+          version: '3.50.1'
           channel: stable
           architecture: x64
 
@@ -106,6 +106,7 @@ jobs:
           validate-wrappers: true
           additional-arguments: >-
             --no-configuration-cache --no-configure-on-demand --no-daemon
+            -Pflutter.internal.agpVersion=9.5.3
             --init-script ${{ github.workspace }}/.github/gradle/verify-dependency-resolution.init.gradle
 
       - name: Check dependency inventory
