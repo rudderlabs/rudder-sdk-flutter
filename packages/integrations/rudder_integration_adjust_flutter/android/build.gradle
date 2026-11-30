@@ -30,6 +30,9 @@ dependencies {
     implementation 'com.android.installreferrer:installreferrer:2.2'
 
     constraints {
+        implementation('com.google.android.gms:play-services-basement:18.0.2') {
+            because 'play-services-basement before 18.0.2 is affected by GHSA-cm6r-892j-jv2g'
+        }
         implementation('com.google.code.gson:gson:2.8.9') {
             because 'gson before 2.8.9 is affected by GHSA-4jrv-ppp4-jm57'
         }
