@@ -26,10 +26,6 @@ This package sends events to Braze on the device. It adds the RudderStack Kotlin
 
 An SDK instance adds the integration when it starts. When native code starts the instance, add the Kotlin or Swift integration in native code instead. Then the Dart list has no effect.
 
-## Braze setup
-
-This package needs Android API level 25 or later. Set `minSdk = 25` in `android/app/build.gradle.kts`.
-
 ## iOS: next to the Braze Flutter plugin
 
 The RudderStack Swift Braze integration uses the package `braze-swift-sdk-prebuilt-static`. The Braze Flutter plugin `braze_plugin` uses `braze-swift-sdk`. Swift Package Manager cannot resolve an app that has both, so an app with `braze_plugin` adds a mirror from the second package to the first.

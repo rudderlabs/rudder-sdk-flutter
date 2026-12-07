@@ -66,7 +66,7 @@ kotlin {
 
 // `api` lets native app code build the integration with its own vendor instance. The vendor's Flutter plugin can raise the vendor version.
 dependencies {
-    api("com.rudderstack.integration.kotlin:sprig:2.1.2")
+    api("com.rudderstack.integration.kotlin:sprig:2.1.3")
     api("com.userleap:userleap-android-sdk") { version { require("2.23.0") } }
 
     testImplementation("org.jetbrains.kotlin:kotlin-test")

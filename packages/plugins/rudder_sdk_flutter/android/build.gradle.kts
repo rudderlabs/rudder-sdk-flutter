@@ -73,7 +73,7 @@ kotlin {
 }
 
 dependencies {
-    api("com.rudderstack.sdk.kotlin:android:2.3.0")
+    api("com.rudderstack.sdk.kotlin:android:2.3.1")
     implementation("androidx.startup:startup-runtime:1.1.1")
 
     testImplementation("org.jetbrains.kotlin:kotlin-test")

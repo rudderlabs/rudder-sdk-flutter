@@ -13,7 +13,7 @@ let package = Package(
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
         .package(name: "rudder_sdk_flutter", path: "../rudder_sdk_flutter"),
-        .package(url: "https://github.com/rudderlabs/integration-swift-facebook.git", from: "3.0.0")
+        .package(url: "https://github.com/rudderlabs/integration-swift-facebook.git", from: "3.0.1")
     ],
     targets: [
         .target(
