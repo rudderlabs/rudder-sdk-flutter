@@ -116,6 +116,16 @@ jobs:
         run: |
           flutter pub get
 
+      - name: Run package unit tests
+        if: steps.published.outputs.already == 'false'
+        working-directory: ${{ steps.package.outputs.path }}
+        run: |
+          if [ -d test ]; then
+            flutter test
+          else
+            echo "No unit test directory in ${{ steps.package.outputs.path }}; skipping package unit tests."
+          fi
+
       - name: Validate package archive
         if: steps.published.outputs.already == 'false'
         working-directory: ${{ steps.package.outputs.path }}
