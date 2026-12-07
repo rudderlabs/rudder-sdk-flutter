@@ -62,6 +62,10 @@ class MyApplication : Application() {
 }
 ```
 
+Register the class in `android/app/src/main/AndroidManifest.xml`: set `android:name=".MyApplication"` on the `<application>` element.
+The Flutter template sets `${applicationName}` there, so Android does not call your `onCreate()` until you change it.
+When the app already has an `Application` class, add the code to its `onCreate()` instead.
+
 iOS, in the app delegate:
 
 ```swift
@@ -82,7 +86,8 @@ final analytics = Analytics(Configuration(writeKey: '<write key>', dataPlaneUrl:
 
 These rules apply:
 
-- The Dart `Analytics` ignores its own `Configuration` and logs a warning. Native code sets every setting, also the integrations. Add an integration package in native code, as its README shows.
+- The Dart `Analytics` ignores its own `Configuration`, except `logLevel`. Native code sets every other setting, also the integrations. Add an integration package in native code, as its README shows.
+- The Dart `logLevel` controls only the log lines of the Dart layer. With `LogLevel.warn` or lower, Dart logs a warning when it uses the running instance. The default `LogLevel.none` hides this warning. The native log level does not change it.
 - The Dart events go through the plugins and integrations that native code adds.
 - `shutdown()` in Dart does not stop the native instance. Only native code stops it.
 - On Android, create an `Analytics` of the Android SDK (`com.rudderstack.sdk.kotlin.android`). With an `Analytics` of the core SDK, the Dart `Analytics` cannot start.
