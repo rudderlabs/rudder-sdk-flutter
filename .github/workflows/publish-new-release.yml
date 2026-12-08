@@ -3,7 +3,7 @@ name: Publish new github release
 on:
   pull_request:
     branches:
-      - main
+      - develop-v3
     types:
       - closed
 
@@ -65,7 +65,6 @@ jobs:
       contents: read  # GITHUB_TOKEN only needs read for checkout
     if: (startsWith(github.event.pull_request.head.ref, 'release/') || startsWith(github.event.pull_request.head.ref, 'hotfix-release/')) && github.event.pull_request.merged == true # only merged pull requests must trigger this job
     outputs:
-      backmerge_pr_url: ${{ steps.back-merge.outputs.pr_url }}
       failed_package: ${{ steps.package-publications.outputs.failed_package }}
       failure_url: ${{ steps.package-publications.outputs.failure_url }}
       package_summary: ${{ steps.release-packages.outputs.package_summary }}
@@ -195,16 +194,17 @@ jobs:
             echo "release_exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Create and push signed tag
+      - name: Create the release tag on the merged commit
         if: ${{ steps.existing-release.outputs.tag_exists != 'true' }}
-        uses: ryancyq/github-signed-commit@cb9b21ee83578fe8e26a9eda530015aedf0c7c5b # v1.4.1
         env:
           GH_TOKEN: ${{ steps.generate-token.outputs.token }}
-        with:
-          branch-name: main
-          commit-message: "chore: release v${{ steps.extract-version.outputs.release_version }}"
-          tag: 'v${{ steps.extract-version.outputs.release_version }}'
-          files: ''
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          RELEASE_VERSION: ${{ steps.extract-version.outputs.release_version }}
+        run: |
+          gh api "repos/${{ github.repository }}/git/refs" \
+            --method POST \
+            -f ref="refs/tags/v$RELEASE_VERSION" \
+            -f sha="$MERGE_SHA"
 
       - name: Create GitHub Release
         if: ${{ steps.existing-release.outputs.release_exists != 'true' }}
@@ -222,6 +222,15 @@ jobs:
           git config --add log.excludeDecoration 'refs/remotes/origin/hotfix-release/*'
 
           DEBUG=conventional-github-releaser npx conventional-github-releaser -p angular --config github-release.config.js
+
+      - name: Keep the highest version as the latest GitHub release
+        env:
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+        run: |
+          # A 3.x release must not take "Latest" from a newer major version.
+          highest=$(gh release list --repo "${{ github.repository }}" --exclude-drafts --exclude-pre-releases --limit 100 --json tagName --jq '.[].tagName' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          gh release edit "$highest" --repo "${{ github.repository }}" --latest
 
       - name: Create package tags on the merged commit
         env:
@@ -290,16 +299,6 @@ jobs:
               exit 1
             fi
           done < <(jq -r '.packages[] | [.name, .version] | @tsv' "$MANIFEST")
-
-      - name: Create pull request into develop
-        id: back-merge
-        uses: repo-sync/pull-request@7e79a9f5dc3ad0ce53138f01df2fad14a04831c5 #v2
-        with:
-          source_branch: 'main'
-          destination_branch: 'develop'
-          github_token: ${{ steps.generate-token.outputs.token }}
-          pr_title: 'chore(release): pulling main into develop post release v${{ steps.extract-version.outputs.release_version }}'
-          pr_body: ':crown: *An automated PR*'
 
       - name: Delete hotfix release branch
         uses: koj-co/delete-merged-action@63a03c35810a8a7d4840d18793c0f68ff8b59450 # master
@@ -396,7 +395,6 @@ jobs:
         id: success-thread-message
         if: ${{ needs.release.result == 'success' }}
         env:
-          BACKMERGE_PR_URL: ${{ needs.release.outputs.backmerge_pr_url }}
           PACKAGE_SUMMARY: ${{ needs.release.outputs.package_summary }}
           RELEASE_TICKET_ID: ${{ steps.release-thread.outputs.release_ticket_id }}
           RELEASE_VERSION: ${{ steps.release-version.outputs.release_version }}
@@ -404,7 +402,6 @@ jobs:
           message=":white_check_mark: *Flutter release v$RELEASE_VERSION is complete*"
           message+=$'\n'"*Published to pub.dev:*"
           message+=$'\n'"$PACKAGE_SUMMARY"
-          message+=$'\n'"*Back-merge:* <$BACKMERGE_PR_URL|Review back-merge PR>"
           message+=$'\n'"*Linear:* <https://linear.app/rudderstack/issue/$RELEASE_TICKET_ID|$RELEASE_TICKET_ID>"
           message+=$'\n'"CC: $SDK_SLACK_GROUP_MENTION"
 
@@ -436,7 +433,7 @@ jobs:
         run: |
           if [ "$TEST_RESULT" != "success" ]; then
             failed_item="pre-release unit tests ($TEST_RESULT)"
-            recovery="Fix the failing unit tests on the base branch (develop, or main for a hotfix) and cut the next release (or re-run failed jobs if the failure was transient). No tags or pub.dev packages were created."
+            recovery="Fix the failing unit tests on develop-v3 and cut the next release (or re-run failed jobs if the failure was transient). No tags or pub.dev packages were created."
           else
             failed_item="$FAILED_PACKAGE"
             recovery="Fix the cause. Then restart the failed package workflow and this release workflow."

@@ -2,7 +2,7 @@ name: iOS Build (SPM on/off)
 
 on:
   pull_request:
-    branches: ['develop', 'main']
+    branches: ['develop', 'main', 'develop-v3']
     types: ['opened', 'reopened', 'synchronize']
     paths:
       - 'packages/**'

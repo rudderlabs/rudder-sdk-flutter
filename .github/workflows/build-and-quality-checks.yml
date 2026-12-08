@@ -2,7 +2,7 @@ name: Build & Code Quality Checks
 
 on:
   pull_request:
-    branches: ['develop', 'main']
+    branches: ['develop', 'main', 'develop-v3']
     types: ['opened', 'reopened', 'synchronize']
 
 permissions:
