@@ -7,7 +7,7 @@ set -e
 
 # Default values
 MONTHS_OLD=2
-PROTECTED_BRANCHES="^(main|develop)$"
+PROTECTED_BRANCHES="^(main|develop|develop-v3)$"
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do
