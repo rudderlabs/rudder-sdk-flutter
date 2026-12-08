@@ -223,7 +223,6 @@ jobs:
           DEBUG=conventional-github-releaser npx conventional-github-releaser -p angular --config github-release.config.js
 
       - name: Keep the highest version as the latest GitHub release
-        if: ${{ steps.existing-release.outputs.release_exists != 'true' }}
         env:
           GH_TOKEN: ${{ steps.generate-token.outputs.token }}
         run: |

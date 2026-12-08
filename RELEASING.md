@@ -141,11 +141,11 @@ Package workflows can start at the same time. A dependent package waits until it
 7. Add the GitHub, pub.dev, Snyk, and Sonar links to the Linear release ticket.
 8. Get approval to close the Linear release ticket and the completed release
     issues.
-13. Move the release ticket to `Done`.
-14. Move each completed release issue to `Done`.
-15. Confirm that every direct sub-issue of the release automation parent is
+9. Move the release ticket to `Done`.
+10. Move each completed release issue to `Done`.
+11. Confirm that every direct sub-issue of the release automation parent is
     `Done`.
-16. Move the release automation parent to `Done`.
+12. Move the release automation parent to `Done`.
 
 The following evidence shows a successful release:
 
