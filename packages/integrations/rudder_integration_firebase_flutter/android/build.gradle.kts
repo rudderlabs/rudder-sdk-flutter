@@ -54,7 +54,7 @@ kotlin {
 
 // `api` lets native app code build the integration with its own vendor instance. The vendor's Flutter plugin can raise the vendor version.
 dependencies {
-    api("com.rudderstack.integration.kotlin:firebase:2.0.3")
+    api("com.rudderstack.integration.kotlin:firebase:3.0.0")
     // The Kotlin integration takes Firebase Analytics from the app. FlutterFire can raise this BoM.
     api(platform("com.google.firebase:firebase-bom:33.7.0"))
     api("com.google.firebase:firebase-analytics")

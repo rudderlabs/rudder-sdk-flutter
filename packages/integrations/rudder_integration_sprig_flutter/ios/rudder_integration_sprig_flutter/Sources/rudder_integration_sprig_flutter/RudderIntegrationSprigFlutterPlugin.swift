@@ -10,7 +10,7 @@ public final class RudderIntegrationSprigFlutterPlugin: NSObject, FlutterPlugin 
     }
 }
 
-/// Gives the Sprig integrations that this package makes the view controller of a visible Flutter engine.
+/// Gives the Sprig integrations that this package makes the view controller of the Flutter engine that was visible last.
 /// An SDK instance can outlive its engine, so all engines share this state. All calls run on the main thread.
 private enum SprigScreens {
     private final class WeakRegistrar {
@@ -40,12 +40,6 @@ private enum SprigScreens {
             observers = events.map { event in
                 NotificationCenter.default.addObserver(forName: event, object: nil, queue: .main) { _ in showAll() }
             }
-            // A scene can still report that it is active while it posts these events, so the presenter leaves it out.
-            observers += [UIScene.willDeactivateNotification, UIScene.didEnterBackgroundNotification].map { event in
-                NotificationCenter.default.addObserver(forName: event, object: nil, queue: .main) {
-                    showAll(leaving: $0.object as? UIScene)
-                }
-            }
         }
         // An engine can get its view controller after its plugins register.
         DispatchQueue.main.async { showAll() }
@@ -58,24 +52,24 @@ private enum SprigScreens {
         return integration
     }
 
-    private static func showAll(leaving scene: UIScene? = nil) {
-        let controller = viewController(leaving: scene)
+    private static func showAll() {
+        let controller = viewController()
         integrations.allObjects.forEach { $0.setViewController(controller) }
     }
 
     /// Sprig presents only from a view controller in a window, so one with no window is safe and can get a window later.
-    private static func viewController(leaving: UIScene? = nil) -> UIViewController? {
+    private static func viewController() -> UIViewController? {
         let controllers = registrars.reversed().compactMap { $0.value?.viewController }
-        let visible = controllers.filter { isVisible($0, leaving: leaving) }
+        let visible = controllers.filter(isVisible)
         // UIKit refuses a second presentation.
         return visible.first { $0.presentedViewController == nil } ?? visible.first
             ?? controllers.first { $0.viewIfLoaded?.window == nil }
     }
 
-    /// A window can keep its view controller while its scene is in the background.
-    private static func isVisible(_ controller: UIViewController, leaving: UIScene?) -> Bool {
+    /// The Sprig integration checks again before it presents, so a view controller can stay set in the background.
+    private static func isVisible(_ controller: UIViewController) -> Bool {
         guard let window = controller.viewIfLoaded?.window, !window.isHidden else { return false }
         guard let scene = window.windowScene else { return true }
-        return scene !== leaving && scene.activationState == .foregroundActive
+        return scene.activationState == .foregroundActive || scene.activationState == .foregroundInactive
     }
 }

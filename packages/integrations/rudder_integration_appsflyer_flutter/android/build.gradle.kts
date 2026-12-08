@@ -54,6 +54,6 @@ kotlin {
 
 // `api` lets native app code build the integration with its own vendor instance. The vendor's Flutter plugin can raise the vendor version.
 dependencies {
-    api("com.rudderstack.integration.kotlin:appsflyer:3.0.3")
+    api("com.rudderstack.integration.kotlin:appsflyer:3.0.4")
     api("com.appsflyer:af-android-sdk") { version { require("7.0.1") } }
 }

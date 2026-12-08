@@ -54,6 +54,6 @@ kotlin {
 
 // `api` lets native app code build the integration with its own vendor instance. The vendor's Flutter plugin can raise the vendor version.
 dependencies {
-    api("com.rudderstack.integration.kotlin:clevertap:2.1.2")
+    api("com.rudderstack.integration.kotlin:clevertap:2.1.3")
     api("com.clevertap.android:clevertap-android-sdk") { version { require("8.4.1") } }
 }
