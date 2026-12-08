@@ -241,6 +241,7 @@ Run the monorepo unit tests once before manual publication, then run the dry run
 ```bash
 melos run setup:ci
 melos exec -c 1 --dir-exists="test" --ignore="*example*" -- "flutter test --no-pub"
+melos run test:web --no-select
 melos clean
 ```
 

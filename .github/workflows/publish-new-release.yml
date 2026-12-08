@@ -57,6 +57,10 @@ jobs:
         run: |
           melos exec -c 1 --dir-exists="test" --ignore="*example*" -- "flutter test --no-pub"
 
+      - name: Run web unit tests
+        run: |
+          melos run test:web --no-select
+
   release:
     name: Publish new release
     needs: test
