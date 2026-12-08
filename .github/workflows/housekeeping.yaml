@@ -54,4 +54,4 @@ jobs:
           chmod +x ./scripts/cleanup-old-branches.sh
           ./scripts/cleanup-old-branches.sh \
             --months 2 \
-            --protected-branches "^(main|develop)$"
+            --protected-branches "^(main|develop|develop-v3)$"
