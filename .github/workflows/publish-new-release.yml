@@ -194,16 +194,17 @@ jobs:
             echo "release_exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Create and push signed tag
+      - name: Create the release tag on the merged commit
         if: ${{ steps.existing-release.outputs.tag_exists != 'true' }}
-        uses: ryancyq/github-signed-commit@cb9b21ee83578fe8e26a9eda530015aedf0c7c5b # v1.4.1
         env:
           GH_TOKEN: ${{ steps.generate-token.outputs.token }}
-        with:
-          branch-name: develop-v3
-          commit-message: "chore: release v${{ steps.extract-version.outputs.release_version }}"
-          tag: 'v${{ steps.extract-version.outputs.release_version }}'
-          files: ''
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          RELEASE_VERSION: ${{ steps.extract-version.outputs.release_version }}
+        run: |
+          gh api "repos/${{ github.repository }}/git/refs" \
+            --method POST \
+            -f ref="refs/tags/v$RELEASE_VERSION" \
+            -f sha="$MERGE_SHA"
 
       - name: Create GitHub Release
         if: ${{ steps.existing-release.outputs.release_exists != 'true' }}
