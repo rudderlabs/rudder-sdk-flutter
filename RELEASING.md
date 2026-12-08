@@ -67,7 +67,7 @@ The [Draft new release workflow](.github/workflows/draft-new-release.yml) create
 5. Select the version mode. Use `normal` unless the release plan says otherwise.
 6. Get approval to start the workflow.
 7. Start the workflow.
-8. Wait for the `release/X.Y.Z` pull request into `main`.
+8. Wait for the `release/X.Y.Z` pull request into `main`. In `beta` mode, the branch is `release/X.Y.Z-beta.N`.
 9. Record the generated package versions in the Linear release ticket.
 10. Confirm that the workflow posted the pull request in the selected Slack thread.
 
