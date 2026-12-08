@@ -174,7 +174,7 @@ When the pre-release `test` job fails, no release tag, package tag, GitHub relea
 
 1. Open the failed **Publish new github release** workflow and inspect the failing test output.
 2. If the failure was transient, re-run the failed jobs in that workflow run.
-3. If the failure is a real regression, fix it on `develop` and cut the next release.
+3. If the failure is a real regression, fix it on `develop` (or on a `hotfix/*` branch from `main` for a hotfix release) and cut the next release.
 
 ### Package tag creation fails
 

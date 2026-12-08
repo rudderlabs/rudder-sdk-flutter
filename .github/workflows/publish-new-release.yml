@@ -434,9 +434,9 @@ jobs:
           FAILURE_URL: ${{ needs.release.outputs.failure_url || format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
           RELEASE_VERSION: ${{ steps.release-version.outputs.release_version }}
         run: |
-          if [ "$TEST_RESULT" = "failure" ]; then
-            failed_item="pre-release unit tests"
-            recovery="Fix the failing unit tests on develop and cut the next release (or re-run failed jobs if the failure was transient). No tags or pub.dev packages were created."
+          if [ "$TEST_RESULT" != "success" ]; then
+            failed_item="pre-release unit tests ($TEST_RESULT)"
+            recovery="Fix the failing unit tests on the base branch (develop, or main for a hotfix) and cut the next release (or re-run failed jobs if the failure was transient). No tags or pub.dev packages were created."
           else
             failed_item="$FAILED_PACKAGE"
             recovery="Fix the cause. Then restart the failed package workflow and this release workflow."
