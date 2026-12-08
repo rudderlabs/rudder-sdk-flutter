@@ -429,14 +429,23 @@ jobs:
         id: failure-thread-message
         if: ${{ needs.release.result != 'success' }}
         env:
+          TEST_RESULT: ${{ needs.test.result }}
           FAILED_PACKAGE: ${{ needs.release.outputs.failed_package || 'release workflow' }}
           FAILURE_URL: ${{ needs.release.outputs.failure_url || format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
           RELEASE_VERSION: ${{ steps.release-version.outputs.release_version }}
         run: |
+          if [ "$TEST_RESULT" = "failure" ]; then
+            failed_item="pre-release unit tests"
+            recovery="Fix the failing unit tests on develop and cut the next release (or re-run failed jobs if the failure was transient). No tags or pub.dev packages were created."
+          else
+            failed_item="$FAILED_PACKAGE"
+            recovery="Fix the cause. Then restart the failed package workflow and this release workflow."
+          fi
+
           message=":x: *Flutter release v$RELEASE_VERSION failed*"
-          message+=$'\n'"*Failed item:* $FAILED_PACKAGE"
+          message+=$'\n'"*Failed item:* $failed_item"
           message+=$'\n'"*Details:* <$FAILURE_URL|View failure details>"
-          message+=$'\n'"Fix the cause. Then restart the failed package workflow and this release workflow."
+          message+=$'\n'"$recovery"
           message+=$'\n'"CC: $SDK_SLACK_GROUP_MENTION"
 
           delimiter=$(openssl rand -hex 16)

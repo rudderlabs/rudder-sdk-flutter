@@ -168,6 +168,14 @@ The following evidence shows a successful release:
 3. Run the failed check again.
 4. Create a new release draft if the package versions must change.
 
+### Pre-release unit tests fail
+
+When the pre-release `test` job fails, no release tag, package tag, GitHub release, or pub.dev publication is created.
+
+1. Open the failed **Publish new github release** workflow and inspect the failing test output.
+2. If the failure was transient, re-run the failed jobs in that workflow run.
+3. If the failure is a real regression, fix it on `develop` and cut the next release.
+
 ### Package tag creation fails
 
 The release workflow can reuse a tag only when it points to the expected merge commit.
