@@ -11,6 +11,15 @@ on:
         description: 'Slack message URL for the release thread'
         required: true
         type: string
+      version_mode:
+        description: 'normal: next version from the commits. beta: X.Y.Z-beta.N pre-release. graduate: a pre-release becomes stable.'
+        required: false
+        default: normal
+        type: choice
+        options:
+          - normal
+          - beta
+          - graduate
 
 permissions:
   contents: read
@@ -101,7 +110,15 @@ jobs:
         id: create-release
         env:
           GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+          VERSION_MODE: ${{ inputs.version_mode }}
         run: |
+          case "$VERSION_MODE" in
+            normal) version_flags=() ;;
+            beta) version_flags=(--prerelease --preid beta) ;;
+            graduate) version_flags=(--graduate) ;;
+            *) echo "Unknown version_mode: $VERSION_MODE" >&2; exit 1 ;;
+          esac
+          echo "version_flags=${version_flags[*]}" >> "$GITHUB_OUTPUT"
           source_branch_name=${GITHUB_REF##*/}
           release_type=release
           grep -q "hotfix/" <<< "${GITHUB_REF}" && release_type=hotfix-release
@@ -110,7 +127,7 @@ jobs:
           git merge origin/main
           current_version=$(grep -A0 'version:' pubspec.yaml | tail -n1 | awk '{ print $2 }')
 
-          melos version -a --no-git-tag-version --no-changelog --yes --no-git-commit-version
+          melos version -a "${version_flags[@]}" --no-git-tag-version --no-changelog --yes --no-git-commit-version
           new_version=$(grep -A0 'version:' pubspec.yaml | tail -n1 | awk '{ print $2 }')
           git reset --hard
 
@@ -150,12 +167,15 @@ jobs:
 
       - name: Update changelog & bump version
         id: finish-release
+        env:
+          VERSION_FLAGS: ${{ steps.create-release.outputs.version_flags }}
         run: |
           echo "Current version: $CURRENT_VERSION_VALUE"
           echo "New version: $NEW_VERSION_VALUE"
           npx replace $CURRENT_VERSION_VALUE $NEW_VERSION_VALUE sonar-project.properties
           git add sonar-project.properties
-          melos version -a --yes
+          read -ra version_flags <<< "$VERSION_FLAGS"
+          melos version -a "${version_flags[@]}" --yes
 
       - name: Prepare version changes
         id: prepare-changes

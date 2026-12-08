@@ -64,13 +64,24 @@ The [Draft new release workflow](.github/workflows/draft-new-release.yml) create
 2. Select `develop`.
 3. Enter the Linear release ticket ID.
 4. Enter the Slack message URL.
-5. Get approval to start the workflow.
-6. Start the workflow.
-7. Wait for the `release/X.Y.Z` pull request into `main`.
-8. Record the generated package versions in the Linear release ticket.
-9. Confirm that the workflow posted the pull request in the selected Slack thread.
+5. Select the version mode. Use `normal` unless the release plan says otherwise.
+6. Get approval to start the workflow.
+7. Start the workflow.
+8. Wait for the `release/X.Y.Z` pull request into `main`.
+9. Record the generated package versions in the Linear release ticket.
+10. Confirm that the workflow posted the pull request in the selected Slack thread.
 
 For a hotfix, select the approved `hotfix/NAME` branch instead of `develop`.
+
+The version modes:
+
+| Mode | Result | Example |
+|---|---|---|
+| `normal` | The next version from the commits. A package that is already a pre-release gets the next pre-release number. | `4.0.0-dev.1` to `4.0.0-dev.2` |
+| `beta` | A beta pre-release. | `4.0.0-dev.1` to `4.0.0-beta.0` |
+| `graduate` | A pre-release becomes the stable version. | `4.0.0-beta.0` to `4.0.0` |
+
+pub.dev does not give a pre-release to an app that asks for `^4.0.0`. The app must ask for the pre-release, for example `^4.0.0-beta.0`. GitHub marks the monorepo release of a pre-release as a pre-release, so it does not become the latest release.
 
 ## Review the release pull request
 
