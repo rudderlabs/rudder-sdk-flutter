@@ -1,4 +1,8 @@
-# Release the Flutter SDK
+# Release the Flutter SDK 3.x
+
+This branch, `develop-v3`, is the 3.x line of the Flutter SDK. Version 4 lives on `develop` and has its own release guide there.
+
+A 3.x release goes from `develop-v3` back into `develop-v3`. The 3.x line has no `main` branch, no back-merge and no hotfix branch: put a fix on `develop-v3`, then release it.
 
 This repository uses Melos and GitHub Actions.
 
@@ -7,12 +11,11 @@ This repository uses Melos and GitHub Actions.
 Get approval before these actions:
 
 - Start the **Draft new release** workflow.
-- Merge the release pull request into `main`.
+- Merge the release pull request into `develop-v3`.
 - Publish a package manually.
-- Merge the back-merge pull request into `develop`.
 - Change a release-related Linear ticket status or send a manual Slack message.
 
-Use a merge commit for both release pull requests. Do not use squash or rebase.
+Use a merge commit for the release pull request. Do not use squash or rebase.
 
 ## Required access
 
@@ -32,7 +35,7 @@ See the [pub.dev trusted-publishing guide](https://dart.dev/tools/pub/automated-
 
 ## Prepare a release
 
-1. Merge all required changes into `develop`.
+1. Merge all required changes into `develop-v3`.
 2. Confirm that all required checks pass.
 3. Confirm that each customer change uses a versionable Conventional Commit type.
 4. Use `feat:` for a minor version increase.
@@ -48,8 +51,8 @@ Melos uses these versionable types: `feat`, `fix`, `bug`, `perf`, `refactor`, `r
 Check the commits for each package that must ship:
 
 ```bash
-git fetch origin develop --tags
-git log PACKAGE_TAG..origin/develop --pretty=format:'%s' -- PACKAGE_PATH
+git fetch origin develop-v3 --tags
+git log PACKAGE_TAG..origin/develop-v3 --pretty=format:'%s' -- PACKAGE_PATH
 ```
 
 Replace `PACKAGE_TAG` with the last package tag. Replace `PACKAGE_PATH` with the package directory.
@@ -61,16 +64,15 @@ Stop if a required package has no versionable commit.
 The [Draft new release workflow](.github/workflows/draft-new-release.yml) creates the release pull request.
 
 1. Open **Draft new release** in GitHub Actions.
-2. Select `develop`.
+2. Select `develop-v3`.
 3. Enter the Linear release ticket ID.
 4. Enter the Slack message URL.
 5. Get approval to start the workflow.
 6. Start the workflow.
-7. Wait for the `release/X.Y.Z` pull request into `main`.
+7. Wait for the `release/X.Y.Z` pull request into `develop-v3`.
 8. Record the generated package versions in the Linear release ticket.
 9. Confirm that the workflow posted the pull request in the selected Slack thread.
 
-For a hotfix, select the approved `hotfix/NAME` branch instead of `develop`.
 
 ## Review the release pull request
 
@@ -100,7 +102,7 @@ The workflow does these actions:
 6. Each package workflow publishes with pub.dev OpenID Connect (OIDC).
 7. Each package workflow verifies the version on pub.dev.
 8. The release workflow waits until every package version is available on pub.dev.
-9. The release workflow creates the `main` to `develop` pull request.
+9. The release workflow marks the highest version as the latest GitHub release, so a 3.x release does not replace a newer major version as latest.
 10. The release workflow posts one release message in the Slack channel.
 11. The release workflow posts the result in the selected Slack thread.
 
@@ -136,12 +138,8 @@ Package workflows can start at the same time. A dependent package waits until it
 4. Confirm that each required version is on [pub.dev](https://pub.dev/publishers/rudderstack.com/packages).
 5. Confirm that the Slack channel has one Flutter release message.
 6. Confirm that the selected Slack thread has the package versions.
-7. Confirm that the selected Slack thread has the back-merge pull request.
-8. Review the back-merge pull request.
-9. Get approval to merge the back-merge pull request.
-10. Merge the back-merge pull request with a merge commit.
-11. Add the GitHub, pub.dev, Snyk, and Sonar links to the Linear release ticket.
-12. Get approval to close the Linear release ticket and the completed release
+7. Add the GitHub, pub.dev, Snyk, and Sonar links to the Linear release ticket.
+8. Get approval to close the Linear release ticket and the completed release
     issues.
 13. Move the release ticket to `Done`.
 14. Move each completed release issue to `Done`.
@@ -157,7 +155,7 @@ The following evidence shows a successful release:
 | Review | Green CI and a successful pub.dev dry run |
 | Publish | GitHub release, package tags on the merge commit, and successful package workflows |
 | Verify | Expected versions on pub.dev and Slack success messages |
-| Close | Merged back-merge pull request and completed Linear ticket |
+| Close | Completed Linear ticket |
 
 ## Recover from a failure
 
@@ -174,7 +172,7 @@ When the pre-release `test` job fails, no release tag, package tag, GitHub relea
 
 1. Open the failed **Publish new github release** workflow and inspect the failing test output.
 2. If the failure was transient, re-run the failed jobs in that workflow run.
-3. If the failure is a real regression, fix it on `develop` (or on a `hotfix/*` branch from `main` for a hotfix release) and cut the next release.
+3. If the failure is a real regression, fix it on `develop-v3` and cut the next release.
 
 ### Package tag creation fails
 
@@ -219,13 +217,6 @@ Stop if an existing tag points to a different commit.
 
 A Slack failure is visible in GitHub Actions. A Slack failure does not change a package publication result.
 
-### The back-merge has a conflict
-
-1. Do not squash the back-merge pull request.
-2. Resolve the conflict in the back-merge branch.
-3. Confirm that CI passes.
-4. Merge with a merge commit after approval.
-
 ## Manual publication fallback
 
 Use manual publication only during an approved incident.
@@ -254,15 +245,5 @@ flutter pub publish
 ```
 
 The person who publishes must sign in as an authorized publisher.
-
-## Create a hotfix
-
-1. Open the **Create new hotfix branch** workflow.
-2. Select `main`.
-3. Enter a short name without the `hotfix/` prefix.
-4. Put the approved fix on `hotfix/NAME`.
-5. Use a `fix:` commit for the customer fix.
-6. Start **Draft new release** from `hotfix/NAME` after approval.
-7. Use the normal review, publish, verify, and back-merge steps.
 
 Update the shared release page only after this guide passes review and a controlled release.

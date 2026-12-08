@@ -2,7 +2,7 @@ name: Check PR title
 
 on:
   pull_request:
-    branches: ['develop', 'main']
+    branches: ['develop', 'main', 'develop-v3']
     types: ['opened', 'reopened', 'edited', 'synchronize']
 
 permissions: {}
