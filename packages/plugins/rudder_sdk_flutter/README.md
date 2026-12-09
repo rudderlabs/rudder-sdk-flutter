@@ -206,7 +206,7 @@ The 3.x user moves to one write key:
 - the write key that 3.x saved, if 3.x saved one;
 - else, the first write key that Dart starts.
 
-If the update adds a second write key, start the 3.x write key first. If the new write key starts first, it gets the 3.x user ID and traits.
+If 3.x did not save a write key, and the update adds a second write key, start the 3.x write key first. If the new write key starts first, it gets the 3.x user ID and traits.
 
 After the user moves, the SDK deletes the 3.x event database on Android and iOS. Events that 3.x did not send yet, for example on a device that was offline, are lost.
 
