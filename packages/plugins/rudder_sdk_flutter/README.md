@@ -154,13 +154,17 @@ The app code is the same on every platform. These rules apply on web:
 
    4.0 has no Amplitude, AppCenter, Kochava or Leanplum package. Apps that need them stay on 3.x.
 
-4. Replace the 3.x imports with `import 'package:rudder_sdk_flutter/rudder_sdk_flutter.dart';`.
+4. Replace the 3.x imports of the SDK with `import 'package:rudder_sdk_flutter/rudder_sdk_flutter.dart';`. Each integration has its own import, for example `import 'package:rudder_integration_firebase_flutter/rudder_integration_firebase_flutter.dart';`.
 
 ### Setup
 
 3.x had one shared `RudderController`. In 4.0, the app creates one `Analytics` instance for each write key:
 
 ```dart
+import 'package:flutter/widgets.dart';
+import 'package:rudder_integration_firebase_flutter/rudder_integration_firebase_flutter.dart';
+import 'package:rudder_sdk_flutter/rudder_sdk_flutter.dart';
+
 late final Analytics analytics;
 
 void main() {
@@ -196,6 +200,15 @@ await analytics.reset(const ResetOptions(entries: ResetEntries(anonymousId: fals
 ### Your users' data
 
 When a user updates the app, 4.0 moves the anonymous ID, the user ID and the traits from 3.x on the first start. A user who opted out in 3.x starts 4.0 as a new install, because the opt-out does not carry over.
+
+The 3.x user moves to one write key:
+
+- the write key that 3.x saved, if 3.x saved one;
+- else, the first write key that Dart starts.
+
+If the update adds a second write key, start the 3.x write key first. If the new write key starts first, it gets the 3.x user ID and traits.
+
+After the user moves, the SDK deletes the 3.x event database on Android and iOS. Events that 3.x did not send yet, for example on a device that was offline, are lost.
 
 4.0 does not have stored-event encryption, automatic screen events, `optOut`, `putDeviceToken`, `putAdvertisingId` or `putAnonymousId`.
 
