@@ -63,6 +63,7 @@ jobs:
       DEPENDENCY_GRAPH_RUNTIME_INCLUDE_CONFIGURATIONS: '.*[Rr]untimeClasspath'
       DEPENDENCY_GRAPH_RUNTIME_EXCLUDE_CONFIGURATIONS: '.*[Tt]est.*'
       CONSUMER_AGP_VERSION: '9.5.3'
+      CONSUMER_GRADLE_VERSION: '9.6.1'
     steps:
       - name: Harden the runner
         uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
