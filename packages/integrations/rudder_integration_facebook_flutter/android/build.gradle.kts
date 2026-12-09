@@ -55,5 +55,5 @@ kotlin {
 // `api` lets native app code build the integration with its own vendor instance. The vendor's Flutter plugin can raise the vendor version.
 dependencies {
     api("com.rudderstack.integration.kotlin:facebook:3.0.0")
-    api("com.facebook.android:facebook-android-sdk") { version { require("18.0.1") } }
+    api("com.facebook.android:facebook-android-sdk") { version { require("[19.0.0, 20.0.0)") } }
 }

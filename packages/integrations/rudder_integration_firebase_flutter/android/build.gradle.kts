@@ -56,6 +56,6 @@ kotlin {
 dependencies {
     api("com.rudderstack.integration.kotlin:firebase:3.0.0")
     // The Kotlin integration takes Firebase Analytics from the app. FlutterFire can raise this BoM.
-    api(platform("com.google.firebase:firebase-bom:33.7.0"))
+    api(platform("com.google.firebase:firebase-bom:[35.0.0, 36.0.0)"))
     api("com.google.firebase:firebase-analytics")
 }
