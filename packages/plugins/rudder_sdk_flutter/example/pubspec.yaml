@@ -1,7 +1,7 @@
 name: rudder_sdk_flutter_example
 description: "A demo app and the device tests for the RudderStack Flutter SDK."
 publish_to: 'none'
-version: 1.0.0+1
+version: 2.0.0-beta.0
 
 environment:
   sdk: ^3.12.0

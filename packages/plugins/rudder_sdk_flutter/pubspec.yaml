@@ -1,5 +1,5 @@
 name: rudder_sdk_flutter
-version: 4.0.0-dev.1
+version: 4.0.0-beta.0
 description: The RudderStack Flutter SDK. It wraps the RudderStack Kotlin SDK on Android, the Swift SDK on iOS, and the JavaScript SDK on web.
 homepage: https://github.com/rudderlabs/rudder-sdk-flutter
 repository: https://github.com/rudderlabs/rudder-sdk-flutter

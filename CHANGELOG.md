@@ -3,6 +3,190 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-09
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - [`rudder_integration_adjust_flutter` - `v4.0.0-beta.0`](#rudder_integration_adjust_flutter---v400-beta0)
+ - [`rudder_integration_appsflyer_flutter` - `v3.0.0-beta.0`](#rudder_integration_appsflyer_flutter---v300-beta0)
+ - [`rudder_integration_braze_flutter` - `v3.0.0-beta.0`](#rudder_integration_braze_flutter---v300-beta0)
+ - [`rudder_integration_clevertap_flutter` - `v1.0.0-beta.0`](#rudder_integration_clevertap_flutter---v100-beta0)
+ - [`rudder_integration_facebook_flutter` - `v1.0.0-beta.0`](#rudder_integration_facebook_flutter---v100-beta0)
+ - [`rudder_integration_firebase_flutter` - `v5.0.0-beta.0`](#rudder_integration_firebase_flutter---v500-beta0)
+ - [`rudder_integration_sprig_flutter` - `v1.0.0-beta.0`](#rudder_integration_sprig_flutter---v100-beta0)
+ - [`rudder_sdk_flutter` - `v4.0.0-beta.0`](#rudder_sdk_flutter---v400-beta0)
+ - [`rudder_sdk_flutter_example` - `v2.0.0-beta.0`](#rudder_sdk_flutter_example---v200-beta0)
+ - [`rudder_sdk_flutter_monorepo` - `v7.0.0-beta.0`](#rudder_sdk_flutter_monorepo---v700-beta0)
+
+Packages with other changes:
+
+ - There are no other changes in this release.
+
+---
+
+#### `rudder_integration_adjust_flutter` - `v4.0.0-beta.0`
+
+ - **REFACTOR**: add melos monorepo tooling, code analysis, precommit hooks ([#58](https://github.com/rudderlabs/rudder-sdk-flutter/issues/58)). ([f5523f2f](https://github.com/rudderlabs/rudder-sdk-flutter/commit/f5523f2fb41b723f1d0b1c090fbc880a79049aab))
+ - **FIX**: move to the latest kotlin and swift sdk and integration versions ([#406](https://github.com/rudderlabs/rudder-sdk-flutter/issues/406)). ([456019d5](https://github.com/rudderlabs/rudder-sdk-flutter/commit/456019d5bdeaf5c0e6deef68bec1f79be3bbbf46))
+ - **FIX**: raise ios deployment target to 15.0 for xcode 26 compatibility ([#369](https://github.com/rudderlabs/rudder-sdk-flutter/issues/369)). ([a80a8375](https://github.com/rudderlabs/rudder-sdk-flutter/commit/a80a837515000beea7de80936db0eafaf8965134))
+ - **FIX**: version conflict issues ([#186](https://github.com/rudderlabs/rudder-sdk-flutter/issues/186)). ([d1009f71](https://github.com/rudderlabs/rudder-sdk-flutter/commit/d1009f719d3297e36941d0b0def4b30a004c91f0))
+ - **FIX**: fixed flutter engine hasn't started running issue ([#78](https://github.com/rudderlabs/rudder-sdk-flutter/issues/78)). ([53f9965e](https://github.com/rudderlabs/rudder-sdk-flutter/commit/53f9965e63c0ec36e3b298956c1df1a231f5a2e0))
+ - **FEAT**(core): remove WASM-incompatible logger dependency ([#250](https://github.com/rudderlabs/rudder-sdk-flutter/issues/250)). ([9afa5541](https://github.com/rudderlabs/rudder-sdk-flutter/commit/9afa5541ba400ff8c3ce628371c085c64a319d0d))
+ - **FEAT**: add Wasm support ([#218](https://github.com/rudderlabs/rudder-sdk-flutter/issues/218)). ([74f4a3e2](https://github.com/rudderlabs/rudder-sdk-flutter/commit/74f4a3e23e4c282b2d3548a3e6a6b4b8659f4035))
+ - **FEAT**: make flutter packages compatible with gradle v8xx ([#199](https://github.com/rudderlabs/rudder-sdk-flutter/issues/199)). ([ebb80e80](https://github.com/rudderlabs/rudder-sdk-flutter/commit/ebb80e80d87028370ef6c86ecc2afc0521719ec8))
+ - **FEAT**: use the sqlcipher-android library in db encryption android plugin ([#174](https://github.com/rudderlabs/rudder-sdk-flutter/issues/174)). ([b0abeb1d](https://github.com/rudderlabs/rudder-sdk-flutter/commit/b0abeb1d9063e56dca5f756225ad9b62c03616b8))
+ - **FEAT**: added kochava device mode support ([#152](https://github.com/rudderlabs/rudder-sdk-flutter/issues/152)). ([7de30862](https://github.com/rudderlabs/rudder-sdk-flutter/commit/7de3086291a0355a474aa81b5be91906dd00bb70))
+ - **FEAT**: made deviceId collection configurable and de-coupled anonymousid and deviceId ([#117](https://github.com/rudderlabs/rudder-sdk-flutter/issues/117)). ([28611542](https://github.com/rudderlabs/rudder-sdk-flutter/commit/28611542be971ddd389b011c77a3b5d82b6d7fff))
+ - **DOCS**: sdk-3672 improve adjust package score ([#350](https://github.com/rudderlabs/rudder-sdk-flutter/issues/350)). ([e7dcf8f7](https://github.com/rudderlabs/rudder-sdk-flutter/commit/e7dcf8f7a90535d28ded6d271494604109406d39))
+ - **BREAKING** **FEAT**: rebuild Adjust, AppsFlyer, Braze and Firebase on the native integrations ([#398](https://github.com/rudderlabs/rudder-sdk-flutter/issues/398)). ([8bc1c5b6](https://github.com/rudderlabs/rudder-sdk-flutter/commit/8bc1c5b65d68c3c63fdb638a9e05e8b16e2fcc3b))
+ - **BREAKING** **FEAT**: add swift package manager support to the adjust plugin ([#386](https://github.com/rudderlabs/rudder-sdk-flutter/issues/386)). ([1a4a3c1f](https://github.com/rudderlabs/rudder-sdk-flutter/commit/1a4a3c1f4731ab307d4a011b47219028e3072b87))
+ - **BREAKING** **FEAT**: web config options update to the latest ([#179](https://github.com/rudderlabs/rudder-sdk-flutter/issues/179)). ([ee8c1eb7](https://github.com/rudderlabs/rudder-sdk-flutter/commit/ee8c1eb76f93ff61cf5fc0f05b75a1794ad31810))
+
+#### `rudder_integration_appsflyer_flutter` - `v3.0.0-beta.0`
+
+ - **FIX**: move to the latest kotlin and swift sdk and integration versions ([#406](https://github.com/rudderlabs/rudder-sdk-flutter/issues/406)). ([456019d5](https://github.com/rudderlabs/rudder-sdk-flutter/commit/456019d5bdeaf5c0e6deef68bec1f79be3bbbf46))
+ - **FIX**: raise ios deployment target to 15.0 for xcode 26 compatibility ([#369](https://github.com/rudderlabs/rudder-sdk-flutter/issues/369)). ([a80a8375](https://github.com/rudderlabs/rudder-sdk-flutter/commit/a80a837515000beea7de80936db0eafaf8965134))
+ - **FIX**: version conflict issues ([#186](https://github.com/rudderlabs/rudder-sdk-flutter/issues/186)). ([d1009f71](https://github.com/rudderlabs/rudder-sdk-flutter/commit/d1009f719d3297e36941d0b0def4b30a004c91f0))
+ - **FIX**: made Appcenter, Appsflyer, Firebase iOS Modules as static_frameworks. ([ee0fb3e3](https://github.com/rudderlabs/rudder-sdk-flutter/commit/ee0fb3e367528c732ffc01f339984ec15ae92a5e))
+ - **FEAT**: add swift package manager support to the appsflyer plugin ([#383](https://github.com/rudderlabs/rudder-sdk-flutter/issues/383)). ([15964cf8](https://github.com/rudderlabs/rudder-sdk-flutter/commit/15964cf866f4f8bc232aef44661888895ce917e5))
+ - **FEAT**(appsflyer): bump the minimum appslfyer integration version to 2.4.0 ([#291](https://github.com/rudderlabs/rudder-sdk-flutter/issues/291)). ([2171785f](https://github.com/rudderlabs/rudder-sdk-flutter/commit/2171785fd29b56bc94c690f2f088d46d26706124))
+ - **FEAT**: update AppsFlyer integration version for iOS to 2.8 and minimum platform to 13.0 ([#271](https://github.com/rudderlabs/rudder-sdk-flutter/issues/271)). ([15bcd31a](https://github.com/rudderlabs/rudder-sdk-flutter/commit/15bcd31a17bb54b1c5974f4014b6b025ca58e3fe))
+ - **FEAT**(core): remove WASM-incompatible logger dependency ([#250](https://github.com/rudderlabs/rudder-sdk-flutter/issues/250)). ([9afa5541](https://github.com/rudderlabs/rudder-sdk-flutter/commit/9afa5541ba400ff8c3ce628371c085c64a319d0d))
+ - **FEAT**: add Wasm support ([#218](https://github.com/rudderlabs/rudder-sdk-flutter/issues/218)). ([74f4a3e2](https://github.com/rudderlabs/rudder-sdk-flutter/commit/74f4a3e23e4c282b2d3548a3e6a6b4b8659f4035))
+ - **FEAT**: make flutter packages compatible with gradle v8xx ([#199](https://github.com/rudderlabs/rudder-sdk-flutter/issues/199)). ([ebb80e80](https://github.com/rudderlabs/rudder-sdk-flutter/commit/ebb80e80d87028370ef6c86ecc2afc0521719ec8))
+ - **FEAT**(rudder_integration_appsflyer_flutter): added initial changes for the development of appsflyer device mod. ([559fbdad](https://github.com/rudderlabs/rudder-sdk-flutter/commit/559fbdadd07386113b0125dcb488b86512013ac0))
+ - **DOCS**: sdk-3669 improve appsflyer package score. ([a2c9ef7d](https://github.com/rudderlabs/rudder-sdk-flutter/commit/a2c9ef7d72612cf31b19ddca193c559f1dede4a9))
+ - **DOCS**(rudder_integration_appsflyer_flutter): fixed minor issues in readme. ([db02d351](https://github.com/rudderlabs/rudder-sdk-flutter/commit/db02d3519a9e434cabfc7cf62e2efde18038c923))
+ - **DOCS**(rudder_integration_appsflyer_flutter): updated readme file to include platform specific steps to be taken. ([df06325c](https://github.com/rudderlabs/rudder-sdk-flutter/commit/df06325ceff03226e915c8761ca8c694165ae535))
+ - **BREAKING** **FEAT**: rebuild Adjust, AppsFlyer, Braze and Firebase on the native integrations ([#398](https://github.com/rudderlabs/rudder-sdk-flutter/issues/398)). ([8bc1c5b6](https://github.com/rudderlabs/rudder-sdk-flutter/commit/8bc1c5b65d68c3c63fdb638a9e05e8b16e2fcc3b))
+ - **BREAKING** **FEAT**(appsflyer): bump the minimum ios version to the latest version ([#276](https://github.com/rudderlabs/rudder-sdk-flutter/issues/276)). ([fb766065](https://github.com/rudderlabs/rudder-sdk-flutter/commit/fb766065c59b56a9cfaa904817a6616d5f3c2412))
+
+#### `rudder_integration_braze_flutter` - `v3.0.0-beta.0`
+
+ - **REFACTOR**: add melos monorepo tooling, code analysis, precommit hooks ([#58](https://github.com/rudderlabs/rudder-sdk-flutter/issues/58)). ([f5523f2f](https://github.com/rudderlabs/rudder-sdk-flutter/commit/f5523f2fb41b723f1d0b1c090fbc880a79049aab))
+ - **FIX**: move to the latest kotlin and swift sdk and integration versions ([#406](https://github.com/rudderlabs/rudder-sdk-flutter/issues/406)). ([456019d5](https://github.com/rudderlabs/rudder-sdk-flutter/commit/456019d5bdeaf5c0e6deef68bec1f79be3bbbf46))
+ - **FIX**: raise ios deployment target to 15.0 for xcode 26 compatibility ([#369](https://github.com/rudderlabs/rudder-sdk-flutter/issues/369)). ([a80a8375](https://github.com/rudderlabs/rudder-sdk-flutter/commit/a80a837515000beea7de80936db0eafaf8965134))
+ - **FIX**: version conflict issues ([#186](https://github.com/rudderlabs/rudder-sdk-flutter/issues/186)). ([d1009f71](https://github.com/rudderlabs/rudder-sdk-flutter/commit/d1009f719d3297e36941d0b0def4b30a004c91f0))
+ - **FIX**: made Braze Device Mode iOS module as a static_framework. ([011d0cb7](https://github.com/rudderlabs/rudder-sdk-flutter/commit/011d0cb78cf6492d277b2676dd38f9a3404ba11c))
+ - **FIX**: fixed flutter engine hasn't started running issue ([#78](https://github.com/rudderlabs/rudder-sdk-flutter/issues/78)). ([53f9965e](https://github.com/rudderlabs/rudder-sdk-flutter/commit/53f9965e63c0ec36e3b298956c1df1a231f5a2e0))
+ - **FEAT**: add swift package manager support to the braze plugin ([#382](https://github.com/rudderlabs/rudder-sdk-flutter/issues/382)). ([fb9fbcd7](https://github.com/rudderlabs/rudder-sdk-flutter/commit/fb9fbcd708bd15d1864536e5b472d839af81ef27))
+ - **FEAT**(braze): bump braze android and ios integration minimum version to the latest ([#312](https://github.com/rudderlabs/rudder-sdk-flutter/issues/312)). ([0b0dff34](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0b0dff34af561648fef814d7ac4a7c51294e4a18))
+ - **FEAT**(braze): upgrade Rudder-Braze minimum version to 13.3.0 ([#284](https://github.com/rudderlabs/rudder-sdk-flutter/issues/284)). ([15010bfa](https://github.com/rudderlabs/rudder-sdk-flutter/commit/15010bfa6fe3862379c8b8d2e6567b67c7c9f5da))
+ - **FEAT**(braze): bump braze android and ios sdk minimum version to the latest ([#281](https://github.com/rudderlabs/rudder-sdk-flutter/issues/281)). ([ce4868f4](https://github.com/rudderlabs/rudder-sdk-flutter/commit/ce4868f4ab0107993c2c79a36605cb00dde2640b))
+ - **FEAT**(core): remove WASM-incompatible logger dependency ([#250](https://github.com/rudderlabs/rudder-sdk-flutter/issues/250)). ([9afa5541](https://github.com/rudderlabs/rudder-sdk-flutter/commit/9afa5541ba400ff8c3ce628371c085c64a319d0d))
+ - **FEAT**: add Wasm support ([#218](https://github.com/rudderlabs/rudder-sdk-flutter/issues/218)). ([74f4a3e2](https://github.com/rudderlabs/rudder-sdk-flutter/commit/74f4a3e23e4c282b2d3548a3e6a6b4b8659f4035))
+ - **FEAT**: update braze integration to the latest version ([#206](https://github.com/rudderlabs/rudder-sdk-flutter/issues/206)). ([a5619dde](https://github.com/rudderlabs/rudder-sdk-flutter/commit/a5619dde1f70511d7f521c1c14e740440fb0e06b))
+ - **FEAT**: make flutter packages compatible with gradle v8xx ([#199](https://github.com/rudderlabs/rudder-sdk-flutter/issues/199)). ([ebb80e80](https://github.com/rudderlabs/rudder-sdk-flutter/commit/ebb80e80d87028370ef6c86ecc2afc0521719ec8))
+ - **FEAT**: use the sqlcipher-android library in db encryption android plugin ([#174](https://github.com/rudderlabs/rudder-sdk-flutter/issues/174)). ([b0abeb1d](https://github.com/rudderlabs/rudder-sdk-flutter/commit/b0abeb1d9063e56dca5f756225ad9b62c03616b8))
+ - **FEAT**: added kochava device mode support ([#152](https://github.com/rudderlabs/rudder-sdk-flutter/issues/152)). ([7de30862](https://github.com/rudderlabs/rudder-sdk-flutter/commit/7de3086291a0355a474aa81b5be91906dd00bb70))
+ - **FEAT**: made deviceId collection configurable and de-coupled anonymousid and deviceId ([#117](https://github.com/rudderlabs/rudder-sdk-flutter/issues/117)). ([28611542](https://github.com/rudderlabs/rudder-sdk-flutter/commit/28611542be971ddd389b011c77a3b5d82b6d7fff))
+ - **BREAKING** **FEAT**: rebuild Adjust, AppsFlyer, Braze and Firebase on the native integrations ([#398](https://github.com/rudderlabs/rudder-sdk-flutter/issues/398)). ([8bc1c5b6](https://github.com/rudderlabs/rudder-sdk-flutter/commit/8bc1c5b65d68c3c63fdb638a9e05e8b16e2fcc3b))
+ - **BREAKING** **FEAT**: web config options update to the latest ([#179](https://github.com/rudderlabs/rudder-sdk-flutter/issues/179)). ([ee8c1eb7](https://github.com/rudderlabs/rudder-sdk-flutter/commit/ee8c1eb76f93ff61cf5fc0f05b75a1794ad31810))
+
+#### `rudder_integration_clevertap_flutter` - `v1.0.0-beta.0`
+
+ - **FIX**: move to the latest kotlin and swift sdk and integration versions ([#406](https://github.com/rudderlabs/rudder-sdk-flutter/issues/406)). ([456019d5](https://github.com/rudderlabs/rudder-sdk-flutter/commit/456019d5bdeaf5c0e6deef68bec1f79be3bbbf46))
+ - **BREAKING** **FEAT**: add the CleverTap, Facebook and Sprig integration packages ([#399](https://github.com/rudderlabs/rudder-sdk-flutter/issues/399)). ([47acf468](https://github.com/rudderlabs/rudder-sdk-flutter/commit/47acf46831bbb0c52fe433b7c370d5e5750887ec))
+
+#### `rudder_integration_facebook_flutter` - `v1.0.0-beta.0`
+
+ - **FIX**: move to the latest kotlin and swift sdk and integration versions ([#406](https://github.com/rudderlabs/rudder-sdk-flutter/issues/406)). ([456019d5](https://github.com/rudderlabs/rudder-sdk-flutter/commit/456019d5bdeaf5c0e6deef68bec1f79be3bbbf46))
+ - **BREAKING** **FEAT**: add the CleverTap, Facebook and Sprig integration packages ([#399](https://github.com/rudderlabs/rudder-sdk-flutter/issues/399)). ([47acf468](https://github.com/rudderlabs/rudder-sdk-flutter/commit/47acf46831bbb0c52fe433b7c370d5e5750887ec))
+
+#### `rudder_integration_firebase_flutter` - `v5.0.0-beta.0`
+
+ - **REFACTOR**: add melos monorepo tooling, code analysis, precommit hooks ([#58](https://github.com/rudderlabs/rudder-sdk-flutter/issues/58)). ([f5523f2f](https://github.com/rudderlabs/rudder-sdk-flutter/commit/f5523f2fb41b723f1d0b1c090fbc880a79049aab))
+ - **FIX**: move to the latest kotlin and swift sdk and integration versions ([#406](https://github.com/rudderlabs/rudder-sdk-flutter/issues/406)). ([456019d5](https://github.com/rudderlabs/rudder-sdk-flutter/commit/456019d5bdeaf5c0e6deef68bec1f79be3bbbf46))
+ - **FIX**: raise ios deployment target to 15.0 for xcode 26 compatibility ([#369](https://github.com/rudderlabs/rudder-sdk-flutter/issues/369)). ([a80a8375](https://github.com/rudderlabs/rudder-sdk-flutter/commit/a80a837515000beea7de80936db0eafaf8965134))
+ - **FIX**: version conflict issues ([#186](https://github.com/rudderlabs/rudder-sdk-flutter/issues/186)). ([d1009f71](https://github.com/rudderlabs/rudder-sdk-flutter/commit/d1009f719d3297e36941d0b0def4b30a004c91f0))
+ - **FIX**: made Appcenter, Appsflyer, Firebase iOS Modules as static_frameworks. ([ee0fb3e3](https://github.com/rudderlabs/rudder-sdk-flutter/commit/ee0fb3e367528c732ffc01f339984ec15ae92a5e))
+ - **FIX**: fixed flutter engine hasn't started running issue ([#78](https://github.com/rudderlabs/rudder-sdk-flutter/issues/78)). ([53f9965e](https://github.com/rudderlabs/rudder-sdk-flutter/commit/53f9965e63c0ec36e3b298956c1df1a231f5a2e0))
+ - **FEAT**: add swift package manager support to the firebase plugin ([#384](https://github.com/rudderlabs/rudder-sdk-flutter/issues/384)). ([dcad30cd](https://github.com/rudderlabs/rudder-sdk-flutter/commit/dcad30cde39c07ad1f803a16bb7d9faf43f513d9))
+ - **FEAT**(core): remove WASM-incompatible logger dependency ([#250](https://github.com/rudderlabs/rudder-sdk-flutter/issues/250)). ([9afa5541](https://github.com/rudderlabs/rudder-sdk-flutter/commit/9afa5541ba400ff8c3ce628371c085c64a319d0d))
+ - **FEAT**: add Wasm support ([#218](https://github.com/rudderlabs/rudder-sdk-flutter/issues/218)). ([74f4a3e2](https://github.com/rudderlabs/rudder-sdk-flutter/commit/74f4a3e23e4c282b2d3548a3e6a6b4b8659f4035))
+ - **FEAT**: make flutter packages compatible with gradle v8xx ([#199](https://github.com/rudderlabs/rudder-sdk-flutter/issues/199)). ([ebb80e80](https://github.com/rudderlabs/rudder-sdk-flutter/commit/ebb80e80d87028370ef6c86ecc2afc0521719ec8))
+ - **FEAT**: update firebase SDKs to the latest version ([#191](https://github.com/rudderlabs/rudder-sdk-flutter/issues/191)). ([6b21414d](https://github.com/rudderlabs/rudder-sdk-flutter/commit/6b21414d6cc48035784fbade21a68efea9a7b2ca))
+ - **FEAT**: use the sqlcipher-android library in db encryption android plugin ([#174](https://github.com/rudderlabs/rudder-sdk-flutter/issues/174)). ([b0abeb1d](https://github.com/rudderlabs/rudder-sdk-flutter/commit/b0abeb1d9063e56dca5f756225ad9b62c03616b8))
+ - **FEAT**: added kochava device mode support ([#152](https://github.com/rudderlabs/rudder-sdk-flutter/issues/152)). ([7de30862](https://github.com/rudderlabs/rudder-sdk-flutter/commit/7de3086291a0355a474aa81b5be91906dd00bb70))
+ - **FEAT**: made deviceId collection configurable and de-coupled anonymousid and deviceId ([#117](https://github.com/rudderlabs/rudder-sdk-flutter/issues/117)). ([28611542](https://github.com/rudderlabs/rudder-sdk-flutter/commit/28611542be971ddd389b011c77a3b5d82b6d7fff))
+ - **DOCS**: sdk-3674 improve firebase package score ([#351](https://github.com/rudderlabs/rudder-sdk-flutter/issues/351)). ([e0f6bffb](https://github.com/rudderlabs/rudder-sdk-flutter/commit/e0f6bffbcbb4ef144096fd5ed5091dbf32fe19c6))
+ - **BREAKING** **FEAT**: rebuild Adjust, AppsFlyer, Braze and Firebase on the native integrations ([#398](https://github.com/rudderlabs/rudder-sdk-flutter/issues/398)). ([8bc1c5b6](https://github.com/rudderlabs/rudder-sdk-flutter/commit/8bc1c5b65d68c3c63fdb638a9e05e8b16e2fcc3b))
+ - **BREAKING** **FEAT**: web config options update to the latest ([#179](https://github.com/rudderlabs/rudder-sdk-flutter/issues/179)). ([ee8c1eb7](https://github.com/rudderlabs/rudder-sdk-flutter/commit/ee8c1eb76f93ff61cf5fc0f05b75a1794ad31810))
+ - **BREAKING** **CHANGE**: upgraded to Rudder-Firebase SDK 3.0.0 ([#68](https://github.com/rudderlabs/rudder-sdk-flutter/issues/68)). ([70a3c607](https://github.com/rudderlabs/rudder-sdk-flutter/commit/70a3c6074f40b8dd442353f4b27d7f07a21acd19))
+
+#### `rudder_integration_sprig_flutter` - `v1.0.0-beta.0`
+
+ - **FIX**: move to the latest kotlin and swift sdk and integration versions ([#406](https://github.com/rudderlabs/rudder-sdk-flutter/issues/406)). ([456019d5](https://github.com/rudderlabs/rudder-sdk-flutter/commit/456019d5bdeaf5c0e6deef68bec1f79be3bbbf46))
+ - **BREAKING** **FEAT**: add the CleverTap, Facebook and Sprig integration packages ([#399](https://github.com/rudderlabs/rudder-sdk-flutter/issues/399)). ([47acf468](https://github.com/rudderlabs/rudder-sdk-flutter/commit/47acf46831bbb0c52fe433b7c370d5e5750887ec))
+
+#### `rudder_sdk_flutter` - `v4.0.0-beta.0`
+
+ - **FIX**: move to the latest kotlin and swift sdk and integration versions ([#406](https://github.com/rudderlabs/rudder-sdk-flutter/issues/406)). ([456019d5](https://github.com/rudderlabs/rudder-sdk-flutter/commit/456019d5bdeaf5c0e6deef68bec1f79be3bbbf46))
+ - **DOCS**: add the 3.x upgrade steps and the beta install to the readme ([#417](https://github.com/rudderlabs/rudder-sdk-flutter/issues/417)). ([dd2c15ae](https://github.com/rudderlabs/rudder-sdk-flutter/commit/dd2c15ae72698d1e1f5c0ad3d69f9e5369942e5a))
+ - **DOCS**: explain how to start the sdk in native code ([#403](https://github.com/rudderlabs/rudder-sdk-flutter/issues/403)). ([0067f0e1](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0067f0e14808dcd9ac6add7375c44f8ab30a9c8d))
+ - **BREAKING** **FEAT**: add device-mode integrations by name from Configuration ([#397](https://github.com/rudderlabs/rudder-sdk-flutter/issues/397)). ([838cf16e](https://github.com/rudderlabs/rudder-sdk-flutter/commit/838cf16eebca0247e87d7a4f8d6ae4ab649eaffa))
+ - **BREAKING** **FEAT**: move the 3.x user to the swift sdk store on ios ([#396](https://github.com/rudderlabs/rudder-sdk-flutter/issues/396)). ([f966eeb7](https://github.com/rudderlabs/rudder-sdk-flutter/commit/f966eeb7a8ac95fb9bb1403e65f9d22165162bc4))
+ - **BREAKING** **FEAT**: move the 3.x user to the kotlin sdk store on android ([#395](https://github.com/rudderlabs/rudder-sdk-flutter/issues/395)). ([0f557005](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0f55700534f4fccd39c83f536cce7e3c134fe57c))
+ - **BREAKING** **FEAT**: mark every event with the flutter wrapper library at startup ([#388](https://github.com/rudderlabs/rudder-sdk-flutter/issues/388)). ([7752bf57](https://github.com/rudderlabs/rudder-sdk-flutter/commit/7752bf57a4c48d53908b361e55c291cb355ef1e7))
+ - **BREAKING** **FEAT**: share a running native instance by its write key ([#380](https://github.com/rudderlabs/rudder-sdk-flutter/issues/380)). ([1f223433](https://github.com/rudderlabs/rudder-sdk-flutter/commit/1f2234332b9e7c4f5df558927f4ab27418f08bd0))
+ - **BREAKING** **FEAT**: add the web engine on the JavaScript SDK v3 ([#381](https://github.com/rudderlabs/rudder-sdk-flutter/issues/381)). ([288ecfef](https://github.com/rudderlabs/rudder-sdk-flutter/commit/288ecfef857ce0bf5d1f898ceb7792330449895e))
+ - **BREAKING** **FEAT**: add the android and ios bridges with a shared instance list ([#378](https://github.com/rudderlabs/rudder-sdk-flutter/issues/378)). ([9381fe66](https://github.com/rudderlabs/rudder-sdk-flutter/commit/9381fe66210e25ce25b960041f45adccfb63dee4))
+ - **BREAKING** **FEAT**: ship the flutter sdk 4.0 as one plugin package ([#377](https://github.com/rudderlabs/rudder-sdk-flutter/issues/377)). ([a1cf5248](https://github.com/rudderlabs/rudder-sdk-flutter/commit/a1cf5248872beaddc0e3252981bffe20d54a414a))
+
+#### `rudder_sdk_flutter_example` - `v2.0.0-beta.0`
+
+ - **BREAKING** **FEAT**: add device-mode integrations by name from Configuration ([#397](https://github.com/rudderlabs/rudder-sdk-flutter/issues/397)). ([838cf16e](https://github.com/rudderlabs/rudder-sdk-flutter/commit/838cf16eebca0247e87d7a4f8d6ae4ab649eaffa))
+ - **BREAKING** **FEAT**: move the 3.x user to the swift sdk store on ios ([#396](https://github.com/rudderlabs/rudder-sdk-flutter/issues/396)). ([f966eeb7](https://github.com/rudderlabs/rudder-sdk-flutter/commit/f966eeb7a8ac95fb9bb1403e65f9d22165162bc4))
+ - **BREAKING** **FEAT**: mark every event with the flutter wrapper library at startup ([#388](https://github.com/rudderlabs/rudder-sdk-flutter/issues/388)). ([7752bf57](https://github.com/rudderlabs/rudder-sdk-flutter/commit/7752bf57a4c48d53908b361e55c291cb355ef1e7))
+ - **BREAKING** **FEAT**: share a running native instance by its write key ([#380](https://github.com/rudderlabs/rudder-sdk-flutter/issues/380)). ([1f223433](https://github.com/rudderlabs/rudder-sdk-flutter/commit/1f2234332b9e7c4f5df558927f4ab27418f08bd0))
+ - **BREAKING** **FEAT**: add the android and ios bridges with a shared instance list ([#378](https://github.com/rudderlabs/rudder-sdk-flutter/issues/378)). ([9381fe66](https://github.com/rudderlabs/rudder-sdk-flutter/commit/9381fe66210e25ce25b960041f45adccfb63dee4))
+ - **BREAKING** **FEAT**: ship the flutter sdk 4.0 as one plugin package ([#377](https://github.com/rudderlabs/rudder-sdk-flutter/issues/377)). ([a1cf5248](https://github.com/rudderlabs/rudder-sdk-flutter/commit/a1cf5248872beaddc0e3252981bffe20d54a414a))
+
+#### `rudder_sdk_flutter_monorepo` - `v7.0.0-beta.0`
+
+ - **FIX**: move to the latest kotlin and swift sdk and integration versions ([#406](https://github.com/rudderlabs/rudder-sdk-flutter/issues/406)). ([456019d5](https://github.com/rudderlabs/rudder-sdk-flutter/commit/456019d5bdeaf5c0e6deef68bec1f79be3bbbf46))
+ - **FIX**: upgrade vulnerable android dependencies in the flutter plugins ([#405](https://github.com/rudderlabs/rudder-sdk-flutter/issues/405)). ([0fd8e776](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0fd8e7766d70cc9d58a9a024beef0328faec4c67))
+ - **DOCS**: add the 3.x upgrade steps and the beta install to the readme ([#417](https://github.com/rudderlabs/rudder-sdk-flutter/issues/417)). ([dd2c15ae](https://github.com/rudderlabs/rudder-sdk-flutter/commit/dd2c15ae72698d1e1f5c0ad3d69f9e5369942e5a))
+ - **DOCS**: explain how to start the sdk in native code ([#403](https://github.com/rudderlabs/rudder-sdk-flutter/issues/403)). ([0067f0e1](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0067f0e14808dcd9ac6add7375c44f8ab30a9c8d))
+ - **DOCS**: start appsflyer on ios each time the app becomes active ([#402](https://github.com/rudderlabs/rudder-sdk-flutter/issues/402)). ([776ae6e3](https://github.com/rudderlabs/rudder-sdk-flutter/commit/776ae6e3c8e3d000d7f65d4693539c3457b889a6))
+ - **BREAKING** **FEAT**: add the CleverTap, Facebook and Sprig integration packages ([#399](https://github.com/rudderlabs/rudder-sdk-flutter/issues/399)). ([47acf468](https://github.com/rudderlabs/rudder-sdk-flutter/commit/47acf46831bbb0c52fe433b7c370d5e5750887ec))
+ - **BREAKING** **FEAT**: rebuild Adjust, AppsFlyer, Braze and Firebase on the native integrations ([#398](https://github.com/rudderlabs/rudder-sdk-flutter/issues/398)). ([8bc1c5b6](https://github.com/rudderlabs/rudder-sdk-flutter/commit/8bc1c5b65d68c3c63fdb638a9e05e8b16e2fcc3b))
+ - **BREAKING** **FEAT**: add device-mode integrations by name from Configuration ([#397](https://github.com/rudderlabs/rudder-sdk-flutter/issues/397)). ([838cf16e](https://github.com/rudderlabs/rudder-sdk-flutter/commit/838cf16eebca0247e87d7a4f8d6ae4ab649eaffa))
+ - **BREAKING** **FEAT**: move the 3.x user to the swift sdk store on ios ([#396](https://github.com/rudderlabs/rudder-sdk-flutter/issues/396)). ([f966eeb7](https://github.com/rudderlabs/rudder-sdk-flutter/commit/f966eeb7a8ac95fb9bb1403e65f9d22165162bc4))
+ - **BREAKING** **FEAT**: move the 3.x user to the kotlin sdk store on android ([#395](https://github.com/rudderlabs/rudder-sdk-flutter/issues/395)). ([0f557005](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0f55700534f4fccd39c83f536cce7e3c134fe57c))
+ - **BREAKING** **FEAT**: mark every event with the flutter wrapper library at startup ([#388](https://github.com/rudderlabs/rudder-sdk-flutter/issues/388)). ([7752bf57](https://github.com/rudderlabs/rudder-sdk-flutter/commit/7752bf57a4c48d53908b361e55c291cb355ef1e7))
+ - **BREAKING** **FEAT**: share a running native instance by its write key ([#380](https://github.com/rudderlabs/rudder-sdk-flutter/issues/380)). ([1f223433](https://github.com/rudderlabs/rudder-sdk-flutter/commit/1f2234332b9e7c4f5df558927f4ab27418f08bd0))
+ - **BREAKING** **FEAT**: add the web engine on the JavaScript SDK v3 ([#381](https://github.com/rudderlabs/rudder-sdk-flutter/issues/381)). ([288ecfef](https://github.com/rudderlabs/rudder-sdk-flutter/commit/288ecfef857ce0bf5d1f898ceb7792330449895e))
+ - **BREAKING** **FEAT**: add the android and ios bridges with a shared instance list ([#378](https://github.com/rudderlabs/rudder-sdk-flutter/issues/378)). ([9381fe66](https://github.com/rudderlabs/rudder-sdk-flutter/commit/9381fe66210e25ce25b960041f45adccfb63dee4))
+ - **BREAKING** **FEAT**: ship the flutter sdk 4.0 as one plugin package ([#377](https://github.com/rudderlabs/rudder-sdk-flutter/issues/377)). ([a1cf5248](https://github.com/rudderlabs/rudder-sdk-flutter/commit/a1cf5248872beaddc0e3252981bffe20d54a414a))
+ - **BREAKING** **CI**: run the build, test and app checks on pull requests to feat/flutter-v4 ([#400](https://github.com/rudderlabs/rudder-sdk-flutter/issues/400)). ([fdd02a9c](https://github.com/rudderlabs/rudder-sdk-flutter/commit/fdd02a9cef80ead4d893182c7deab500bb5f9dfd))
+
+## 7.0.0-beta.0
+
+> Note: This release has breaking changes.
+
+ - **FIX**: move to the latest kotlin and swift sdk and integration versions ([#406](https://github.com/rudderlabs/rudder-sdk-flutter/issues/406)). ([456019d5](https://github.com/rudderlabs/rudder-sdk-flutter/commit/456019d5bdeaf5c0e6deef68bec1f79be3bbbf46))
+ - **FIX**: upgrade vulnerable android dependencies in the flutter plugins ([#405](https://github.com/rudderlabs/rudder-sdk-flutter/issues/405)). ([0fd8e776](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0fd8e7766d70cc9d58a9a024beef0328faec4c67))
+ - **DOCS**: add the 3.x upgrade steps and the beta install to the readme ([#417](https://github.com/rudderlabs/rudder-sdk-flutter/issues/417)). ([dd2c15ae](https://github.com/rudderlabs/rudder-sdk-flutter/commit/dd2c15ae72698d1e1f5c0ad3d69f9e5369942e5a))
+ - **DOCS**: explain how to start the sdk in native code ([#403](https://github.com/rudderlabs/rudder-sdk-flutter/issues/403)). ([0067f0e1](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0067f0e14808dcd9ac6add7375c44f8ab30a9c8d))
+ - **DOCS**: start appsflyer on ios each time the app becomes active ([#402](https://github.com/rudderlabs/rudder-sdk-flutter/issues/402)). ([776ae6e3](https://github.com/rudderlabs/rudder-sdk-flutter/commit/776ae6e3c8e3d000d7f65d4693539c3457b889a6))
+ - **BREAKING** **FEAT**: add the CleverTap, Facebook and Sprig integration packages ([#399](https://github.com/rudderlabs/rudder-sdk-flutter/issues/399)). ([47acf468](https://github.com/rudderlabs/rudder-sdk-flutter/commit/47acf46831bbb0c52fe433b7c370d5e5750887ec))
+ - **BREAKING** **FEAT**: rebuild Adjust, AppsFlyer, Braze and Firebase on the native integrations ([#398](https://github.com/rudderlabs/rudder-sdk-flutter/issues/398)). ([8bc1c5b6](https://github.com/rudderlabs/rudder-sdk-flutter/commit/8bc1c5b65d68c3c63fdb638a9e05e8b16e2fcc3b))
+ - **BREAKING** **FEAT**: add device-mode integrations by name from Configuration ([#397](https://github.com/rudderlabs/rudder-sdk-flutter/issues/397)). ([838cf16e](https://github.com/rudderlabs/rudder-sdk-flutter/commit/838cf16eebca0247e87d7a4f8d6ae4ab649eaffa))
+ - **BREAKING** **FEAT**: move the 3.x user to the swift sdk store on ios ([#396](https://github.com/rudderlabs/rudder-sdk-flutter/issues/396)). ([f966eeb7](https://github.com/rudderlabs/rudder-sdk-flutter/commit/f966eeb7a8ac95fb9bb1403e65f9d22165162bc4))
+ - **BREAKING** **FEAT**: move the 3.x user to the kotlin sdk store on android ([#395](https://github.com/rudderlabs/rudder-sdk-flutter/issues/395)). ([0f557005](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0f55700534f4fccd39c83f536cce7e3c134fe57c))
+ - **BREAKING** **FEAT**: mark every event with the flutter wrapper library at startup ([#388](https://github.com/rudderlabs/rudder-sdk-flutter/issues/388)). ([7752bf57](https://github.com/rudderlabs/rudder-sdk-flutter/commit/7752bf57a4c48d53908b361e55c291cb355ef1e7))
+ - **BREAKING** **FEAT**: share a running native instance by its write key ([#380](https://github.com/rudderlabs/rudder-sdk-flutter/issues/380)). ([1f223433](https://github.com/rudderlabs/rudder-sdk-flutter/commit/1f2234332b9e7c4f5df558927f4ab27418f08bd0))
+ - **BREAKING** **FEAT**: add the web engine on the JavaScript SDK v3 ([#381](https://github.com/rudderlabs/rudder-sdk-flutter/issues/381)). ([288ecfef](https://github.com/rudderlabs/rudder-sdk-flutter/commit/288ecfef857ce0bf5d1f898ceb7792330449895e))
+ - **BREAKING** **FEAT**: add the android and ios bridges with a shared instance list ([#378](https://github.com/rudderlabs/rudder-sdk-flutter/issues/378)). ([9381fe66](https://github.com/rudderlabs/rudder-sdk-flutter/commit/9381fe66210e25ce25b960041f45adccfb63dee4))
+ - **BREAKING** **FEAT**: ship the flutter sdk 4.0 as one plugin package ([#377](https://github.com/rudderlabs/rudder-sdk-flutter/issues/377)). ([a1cf5248](https://github.com/rudderlabs/rudder-sdk-flutter/commit/a1cf5248872beaddc0e3252981bffe20d54a414a))
+ - **BREAKING** **CI**: run the build, test and app checks on pull requests to feat/flutter-v4 ([#400](https://github.com/rudderlabs/rudder-sdk-flutter/issues/400)). ([fdd02a9c](https://github.com/rudderlabs/rudder-sdk-flutter/commit/fdd02a9cef80ead4d893182c7deab500bb5f9dfd))
+
+
 ## 2026-11-23
 
 ### Changes

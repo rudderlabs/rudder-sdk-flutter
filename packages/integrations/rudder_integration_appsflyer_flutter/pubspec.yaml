@@ -1,5 +1,5 @@
 name: rudder_integration_appsflyer_flutter
-version: 3.0.0-dev.1
+version: 3.0.0-beta.0
 description: AppsFlyer device-mode integration for the RudderStack Flutter SDK. It adds the RudderStack Kotlin and Swift AppsFlyer integrations.
 homepage: https://github.com/rudderlabs/rudder-sdk-flutter
 repository: https://github.com/rudderlabs/rudder-sdk-flutter
@@ -12,7 +12,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  rudder_sdk_flutter: ^4.0.0-dev.1
+  rudder_sdk_flutter: ^4.0.0-beta.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0
