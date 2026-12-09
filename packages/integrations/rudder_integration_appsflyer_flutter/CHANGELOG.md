@@ -1,3 +1,7 @@
+## 2.2.1
+
+ - **DOCS**: start appsflyer on ios each time the app becomes active ([#402](https://github.com/rudderlabs/rudder-sdk-flutter/issues/402)). ([776ae6e3](https://github.com/rudderlabs/rudder-sdk-flutter/commit/776ae6e3c8e3d000d7f65d4693539c3457b889a6))
+
 ## 2.2.0
 
  - **FEAT**: add swift package manager support to the appsflyer plugin ([#383](https://github.com/rudderlabs/rudder-sdk-flutter/issues/383)). ([15964cf8](https://github.com/rudderlabs/rudder-sdk-flutter/commit/15964cf866f4f8bc232aef44661888895ce917e5))

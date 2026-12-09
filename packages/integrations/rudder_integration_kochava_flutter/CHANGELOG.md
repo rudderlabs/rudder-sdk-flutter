@@ -1,3 +1,7 @@
+## 2.3.9
+
+ - **FIX**: upgrade vulnerable android dependencies in the flutter plugins ([#405](https://github.com/rudderlabs/rudder-sdk-flutter/issues/405)). ([0fd8e776](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0fd8e7766d70cc9d58a9a024beef0328faec4c67))
+
 ## 2.3.8
 
  - Update a dependency to the latest release.
