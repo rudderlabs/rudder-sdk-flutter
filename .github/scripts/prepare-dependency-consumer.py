@@ -24,6 +24,18 @@ subprocess.run(
     [flutter, "create", "--platforms=android", "--project-name", "rudder_dependency_consumer", str(consumer)],
     check=True,
 )
+agp_version = os.environ.get("CONSUMER_AGP_VERSION")
+if not agp_version:
+    raise SystemExit("CONSUMER_AGP_VERSION must name the Android Gradle Plugin version")
+settings = consumer / "android" / "settings.gradle.kts"
+settings_text, count = re.subn(
+    r'(id\("com\.android\.application"\) version ")[^"]+"',
+    rf'\g<1>{agp_version}"',
+    settings.read_text(),
+)
+if count != 1:
+    raise SystemExit(f"No Android application plugin version in {settings}")
+settings.write_text(settings_text)
 for manifest in sorted((root / "packages").glob("*/*/pubspec.yaml")):
     match = re.search(r"^name:\s*([a-zA-Z0-9_]+)", manifest.read_text(), re.MULTILINE)
     if not match:
