@@ -6,49 +6,14 @@
   "githubEnvironment": "pub-dev",
   "packages": [
     {
-      "name": "rudder_sdk_flutter_platform_interface",
-      "path": "packages/plugins/rudder_plugin_interface",
-      "tagPattern": "rudder_sdk_flutter_platform_interface-v{{version}}"
-    },
-    {
-      "name": "rudder_plugin_android",
-      "path": "packages/plugins/rudder_plugin_android",
-      "tagPattern": "rudder_plugin_android-v{{version}}"
-    },
-    {
-      "name": "rudder_plugin_ios",
-      "path": "packages/plugins/rudder_plugin_ios",
-      "tagPattern": "rudder_plugin_ios-v{{version}}"
-    },
-    {
-      "name": "rudder_plugin_web",
-      "path": "packages/plugins/rudder_plugin_web",
-      "tagPattern": "rudder_plugin_web-v{{version}}"
-    },
-    {
       "name": "rudder_sdk_flutter",
-      "path": "packages/plugins/rudder_plugin",
+      "path": "packages/plugins/rudder_sdk_flutter",
       "tagPattern": "rudder_sdk_flutter-v{{version}}"
-    },
-    {
-      "name": "rudder_plugin_db_encryption",
-      "path": "packages/plugins/rudder_plugin_db_encryption",
-      "tagPattern": "rudder_plugin_db_encryption-v{{version}}"
     },
     {
       "name": "rudder_integration_adjust_flutter",
       "path": "packages/integrations/rudder_integration_adjust_flutter",
       "tagPattern": "rudder_integration_adjust_flutter-v{{version}}"
-    },
-    {
-      "name": "rudder_integration_amplitude_flutter",
-      "path": "packages/integrations/rudder_integration_amplitude_flutter",
-      "tagPattern": "rudder_integration_amplitude_flutter-v{{version}}"
-    },
-    {
-      "name": "rudder_integration_appcenter_flutter",
-      "path": "packages/integrations/rudder_integration_appcenter_flutter",
-      "tagPattern": "rudder_integration_appcenter_flutter-v{{version}}"
     },
     {
       "name": "rudder_integration_appsflyer_flutter",
@@ -61,19 +26,24 @@
       "tagPattern": "rudder_integration_braze_flutter-v{{version}}"
     },
     {
+      "name": "rudder_integration_clevertap_flutter",
+      "path": "packages/integrations/rudder_integration_clevertap_flutter",
+      "tagPattern": "rudder_integration_clevertap_flutter-v{{version}}"
+    },
+    {
+      "name": "rudder_integration_facebook_flutter",
+      "path": "packages/integrations/rudder_integration_facebook_flutter",
+      "tagPattern": "rudder_integration_facebook_flutter-v{{version}}"
+    },
+    {
       "name": "rudder_integration_firebase_flutter",
       "path": "packages/integrations/rudder_integration_firebase_flutter",
       "tagPattern": "rudder_integration_firebase_flutter-v{{version}}"
     },
     {
-      "name": "rudder_integration_kochava_flutter",
-      "path": "packages/integrations/rudder_integration_kochava_flutter",
-      "tagPattern": "rudder_integration_kochava_flutter-v{{version}}"
-    },
-    {
-      "name": "rudder_integration_leanplum_flutter",
-      "path": "packages/integrations/rudder_integration_leanplum_flutter",
-      "tagPattern": "rudder_integration_leanplum_flutter-v{{version}}"
+      "name": "rudder_integration_sprig_flutter",
+      "path": "packages/integrations/rudder_integration_sprig_flutter",
+      "tagPattern": "rudder_integration_sprig_flutter-v{{version}}"
     }
   ]
 }

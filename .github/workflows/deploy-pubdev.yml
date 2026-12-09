@@ -63,6 +63,10 @@ jobs:
         run: |
           melos exec -c 1 --dir-exists="test" --ignore="*example*" -- "flutter test --no-pub"
 
+      - name: Run web unit tests
+        run: |
+          melos run test:web --no-select
+
   publish:
     name: Publish package to pub.dev
     needs: test
@@ -144,7 +148,10 @@ jobs:
 
             available=false
             for attempt in $(seq 1 60); do
-              package_data=$(curl --fail --silent --show-error --retry 3 \
+              # Match the headers of flutter pub get: pub.dev caches the gzip response apart from the plain one.
+              package_data=$(curl --fail --silent --show-error --retry 3 --compressed \
+                -H "Accept: application/vnd.pub.v2+json" \
+                -H "Accept-Encoding: gzip" \
                 "https://pub.dev/api/packages/$dependency")
               if jq -e --arg version "$version" \
                 'any(.versions[]?; .version == $version)' <<< "$package_data" >/dev/null; then

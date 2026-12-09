@@ -28,6 +28,8 @@ command:
       chore(release): release new package versions
 
       {new_package_versions}
+    hooks:
+      preCommit: dart run tools/write_ios_package_version.dart
 
 scripts:
   setup:
@@ -96,60 +98,10 @@ scripts:
   build:sdk:
     run: |
       melos exec -c 1 --fail-fast -- \
-        "flutter build bundle --target=lib/RudderController.dart"
+        "flutter build bundle --target=lib/rudder_sdk_flutter.dart"
     description: Build the SDK plugin.
     packageFilters:
       scope: 'rudder_sdk_flutter'
-
-  build:sdk:interface:
-    run: |
-      melos exec -c 1 --fail-fast -- \
-        "flutter build bundle --target=lib/rudder_sdk_platform.dart"
-    description: Build the SDK Interface plugin.
-    packageFilters:
-      scope: 'rudder_sdk_flutter_platform_interface'
-
-  build:sdk:android:
-    run: |
-      melos exec -c 1 --fail-fast -- \
-        "flutter build bundle --target=lib/rudder_plugin_android.dart"
-    description: Build the SDK Android plugin.
-    packageFilters:
-      scope: '*rudder_plugin_android*'
-
-  build:sdk:ios:
-    run: |
-      melos exec -c 1 --fail-fast -- \
-        "flutter build bundle --target=lib/rudder_plugin_ios.dart"
-    description: Build the SDK iOS plugin.
-    packageFilters:
-      scope: '*rudder_plugin_ios*'
-
-  build:example:web:
-    run: |
-      cd example && \
-      flutter build web --no-wasm-dry-run
-    description: Build the example app for Web with JavaScript.
-
-  build:example:web:wasm:
-    run: |
-      cd example && \
-      flutter build web --wasm
-    description: Build the example app for Web with WebAssembly.
-
-  build:example:web:all:
-    run: |
-      melos run build:example:web --no-select && \
-      melos run build:example:web:wasm --no-select
-    description: Build the example app for all supported Web compilation modes.
-
-  build:sdk:db_encryption:
-    run: |
-      melos exec -c 1 --fail-fast -- \
-        "flutter build bundle --target=lib/rudder_plugin_db_encryption.dart"
-    description: Build the DB Encryption plugin.
-    packageFilters:
-      scope: '*rudder_plugin_db_encryption*'
 
   build:integration:adjust:
     run: |
@@ -158,22 +110,6 @@ scripts:
     description: Build the Adjust integration plugin.
     packageFilters:
       scope: '*rudder_integration_adjust_flutter'
-
-  build:integration:amplitude:
-    run: |
-      melos exec -c 1 --fail-fast -- \
-        "flutter build bundle --target=lib/rudder_integration_amplitude_flutter.dart"
-    description: Build the Amplitude integration plugin.
-    packageFilters:
-      scope: '*rudder_integration_amplitude_flutter'
-
-  build:integration:appcenter:
-    run: |
-      melos exec -c 1 --fail-fast -- \
-        "flutter build bundle --target=lib/rudder_integration_appcenter_flutter.dart"
-    description: Build the AppCenter integration plugin.
-    packageFilters:
-      scope: '*rudder_integration_appcenter_flutter'
 
   build:integration:appsflyer:
     run: |
@@ -191,6 +127,22 @@ scripts:
     packageFilters:
       scope: '*rudder_integration_braze_flutter'
 
+  build:integration:clevertap:
+    run: |
+      melos exec -c 1 --fail-fast -- \
+        "flutter build bundle --target=lib/rudder_integration_clevertap_flutter.dart"
+    description: Build the CleverTap integration plugin.
+    packageFilters:
+      scope: '*rudder_integration_clevertap_flutter'
+
+  build:integration:facebook:
+    run: |
+      melos exec -c 1 --fail-fast -- \
+        "flutter build bundle --target=lib/rudder_integration_facebook_flutter.dart"
+    description: Build the Facebook integration plugin.
+    packageFilters:
+      scope: '*rudder_integration_facebook_flutter'
+
   build:integration:firebase:
     run: |
       melos exec -c 1 --fail-fast -- \
@@ -199,42 +151,29 @@ scripts:
     packageFilters:
       scope: '*rudder_integration_firebase_flutter'
 
-  build:integration:leanplum:
+  build:integration:sprig:
     run: |
       melos exec -c 1 --fail-fast -- \
-        "flutter build bundle --target=lib/rudder_integration_leanplum_flutter.dart"
-    description: Build the Leanplum integration plugin.
+        "flutter build bundle --target=lib/rudder_integration_sprig_flutter.dart"
+    description: Build the Sprig integration plugin.
     packageFilters:
-      scope: '*rudder_integration_leanplum_flutter'
-
-  build:integration:kochava:
-    run: |
-      melos exec -c 1 --fail-fast -- \
-        "flutter build bundle --target=lib/rudder_integration_kochava_flutter.dart"
-    description: Build the Kochava integration plugin.
-    packageFilters:
-      scope: '*rudder_integration_kochava_flutter'
+      scope: '*rudder_integration_sprig_flutter'
 
   build:integration:all:
     run: |
       melos run build:integration:adjust --no-select && \
-      melos run build:integration:amplitude --no-select && \
       melos run build:integration:appsflyer --no-select && \
-      melos run build:integration:appcenter --no-select && \
       melos run build:integration:braze --no-select && \
+      melos run build:integration:clevertap --no-select && \
+      melos run build:integration:facebook --no-select && \
       melos run build:integration:firebase --no-select && \
-      melos run build:integration:leanplum --no-select && \
-      melos run build:integration:kochava --no-select && \
+      melos run build:integration:sprig --no-select && \
       melos bootstrap
     description: Build all the integrations.
 
   build:sdk:all:
     run: |
       melos run build:sdk --no-select && \
-      melos run build:sdk:interface --no-select && \
-      melos run build:sdk:android --no-select && \
-      melos run build:sdk:ios --no-select && \
-      melos run build:sdk:db_encryption --no-select && \
       melos bootstrap
     description: Build all SDK bundles.
 
@@ -245,9 +184,19 @@ scripts:
       melos bootstrap
     description: Build all.
 
+  test:web:
+    run: |
+      melos exec -c 1 --fail-fast -- \
+        "flutter test --no-pub --platform chrome test/analytics_test.dart test/web_analytics_platform_test.dart && \
+        flutter test --no-pub --platform chrome --wasm test/analytics_test.dart test/web_analytics_platform_test.dart"
+    description: Run the SDK tests that apply to web in Chrome, compiled to JavaScript and to WebAssembly.
+    packageFilters:
+      scope: 'rudder_sdk_flutter'
+
   test:all:
     run: |
-      melos run test --no-select
+      melos run test --no-select && \
+      melos run test:web --no-select
     description: |
       Run all tests available.
 
