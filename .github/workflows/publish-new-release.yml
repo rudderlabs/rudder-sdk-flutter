@@ -18,8 +18,52 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    name: Run unit tests before release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    if: (startsWith(github.event.pull_request.head.ref, 'release/') || startsWith(github.event.pull_request.head.ref, 'hotfix-release/')) && github.event.pull_request.merged == true
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+        with:
+          egress-policy: audit
+
+      - name: Checkout release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      - name: Setup Flutter
+        uses: ./.github/actions/setup-flutter
+        with:
+          version: '3.47.3'
+          channel: stable
+          architecture: x64
+          # The Linux archive sha256 from releases_linux.json (stable/linux/flutter_linux_3.47.3-stable.tar.xz). Update it with the version.
+          sha256: 988665565cad9091db1baa54bf6d3868bb40e29719592f3c3a164deefd4208e1
+
+      - name: Install Melos
+        run: |
+          dart pub global activate melos 6.3.3
+
+      - name: Install dependencies
+        run: |
+          melos run setup:ci
+
+      - name: Run unit tests
+        run: |
+          melos exec -c 1 --dir-exists="test" --ignore="*example*" -- "flutter test --no-pub"
+
+      - name: Run web unit tests
+        run: |
+          melos run test:web --no-select
+
   release:
     name: Publish new release
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read  # GITHUB_TOKEN only needs read for checkout
@@ -44,8 +88,8 @@ jobs:
           VERSION="${BRANCH_NAME#hotfix-}"
           VERSION="${VERSION#release/}"
 
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Release branch must end with a semantic version such as 5.4.3." >&2
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]]; then
+            echo "Release branch must end with a version such as 5.4.3 or 7.0.0-beta.0." >&2
             exit 1
           fi
 
@@ -155,16 +199,17 @@ jobs:
             echo "release_exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Create and push signed tag
+      - name: Create the release tag on the merged commit
         if: ${{ steps.existing-release.outputs.tag_exists != 'true' }}
-        uses: ryancyq/github-signed-commit@cb9b21ee83578fe8e26a9eda530015aedf0c7c5b # v1.4.1
         env:
           GH_TOKEN: ${{ steps.generate-token.outputs.token }}
-        with:
-          branch-name: main
-          commit-message: "chore: release v${{ steps.extract-version.outputs.release_version }}"
-          tag: 'v${{ steps.extract-version.outputs.release_version }}'
-          files: ''
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          RELEASE_VERSION: ${{ steps.extract-version.outputs.release_version }}
+        run: |
+          gh api "repos/${{ github.repository }}/git/refs" \
+            --method POST \
+            -f ref="refs/tags/v$RELEASE_VERSION" \
+            -f sha="$MERGE_SHA"
 
       - name: Create GitHub Release
         if: ${{ steps.existing-release.outputs.release_exists != 'true' }}
@@ -282,8 +327,8 @@ jobs:
 
   notify-slack:
     name: Notify Slack about the release result
-    needs: [release]
-    if: ${{ always() && needs.release.result != 'skipped' }}
+    needs: [test, release]
+    if: ${{ always() && (needs.test.result != 'skipped' || needs.release.result != 'skipped') }}
     continue-on-error: true
     runs-on: ubuntu-latest
     permissions:
@@ -303,8 +348,8 @@ jobs:
           VERSION="${BRANCH_NAME#hotfix-}"
           VERSION="${VERSION#release/}"
 
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Release branch must end with a semantic version such as 5.4.3." >&2
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]]; then
+            echo "Release branch must end with a version such as 5.4.3 or 7.0.0-beta.0." >&2
             exit 1
           fi
 
@@ -389,14 +434,23 @@ jobs:
         id: failure-thread-message
         if: ${{ needs.release.result != 'success' }}
         env:
+          TEST_RESULT: ${{ needs.test.result }}
           FAILED_PACKAGE: ${{ needs.release.outputs.failed_package || 'release workflow' }}
           FAILURE_URL: ${{ needs.release.outputs.failure_url || format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
           RELEASE_VERSION: ${{ steps.release-version.outputs.release_version }}
         run: |
+          if [ "$TEST_RESULT" != "success" ]; then
+            failed_item="pre-release unit tests ($TEST_RESULT)"
+            recovery="Fix the failing unit tests on the base branch (develop, or main for a hotfix) and cut the next release (or re-run failed jobs if the failure was transient). No tags or pub.dev packages were created."
+          else
+            failed_item="$FAILED_PACKAGE"
+            recovery="Fix the cause. Then restart the failed package workflow and this release workflow."
+          fi
+
           message=":x: *Flutter release v$RELEASE_VERSION failed*"
-          message+=$'\n'"*Failed item:* $FAILED_PACKAGE"
+          message+=$'\n'"*Failed item:* $failed_item"
           message+=$'\n'"*Details:* <$FAILURE_URL|View failure details>"
-          message+=$'\n'"Fix the cause. Then restart the failed package workflow and this release workflow."
+          message+=$'\n'"$recovery"
           message+=$'\n'"CC: $SDK_SLACK_GROUP_MENTION"
 
           delimiter=$(openssl rand -hex 16)

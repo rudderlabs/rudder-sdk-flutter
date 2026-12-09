@@ -25,55 +25,7 @@ updates:
       default-days: 7
 
   - package-ecosystem: 'pub'
-    directory: '/example'
-    open-pull-requests-limit: 0
-    schedule:
-      interval: 'monthly'
-    cooldown:
-      default-days: 7
-
-  - package-ecosystem: 'pub'
-    directory: '/packages/plugins/rudder_plugin'
-    open-pull-requests-limit: 0
-    schedule:
-      interval: 'monthly'
-    cooldown:
-      default-days: 7
-
-  - package-ecosystem: 'pub'
-    directory: '/packages/plugins/rudder_plugin_android'
-    open-pull-requests-limit: 0
-    schedule:
-      interval: 'monthly'
-    cooldown:
-      default-days: 7
-
-  - package-ecosystem: 'pub'
-    directory: '/packages/plugins/rudder_plugin_db_encryption'
-    open-pull-requests-limit: 0
-    schedule:
-      interval: 'monthly'
-    cooldown:
-      default-days: 7
-
-  - package-ecosystem: 'pub'
-    directory: '/packages/plugins/rudder_plugin_interface'
-    open-pull-requests-limit: 0
-    schedule:
-      interval: 'monthly'
-    cooldown:
-      default-days: 7
-
-  - package-ecosystem: 'pub'
-    directory: '/packages/plugins/rudder_plugin_ios'
-    open-pull-requests-limit: 0
-    schedule:
-      interval: 'monthly'
-    cooldown:
-      default-days: 7
-
-  - package-ecosystem: 'pub'
-    directory: '/packages/plugins/rudder_plugin_web'
+    directory: '/packages/plugins/rudder_sdk_flutter'
     open-pull-requests-limit: 0
     schedule:
       interval: 'monthly'
@@ -82,22 +34,6 @@ updates:
 
   - package-ecosystem: 'pub'
     directory: '/packages/integrations/rudder_integration_adjust_flutter'
-    open-pull-requests-limit: 0
-    schedule:
-      interval: 'monthly'
-    cooldown:
-      default-days: 7
-
-  - package-ecosystem: 'pub'
-    directory: '/packages/integrations/rudder_integration_amplitude_flutter'
-    open-pull-requests-limit: 0
-    schedule:
-      interval: 'monthly'
-    cooldown:
-      default-days: 7
-
-  - package-ecosystem: 'pub'
-    directory: '/packages/integrations/rudder_integration_appcenter_flutter'
     open-pull-requests-limit: 0
     schedule:
       interval: 'monthly'
@@ -121,6 +57,22 @@ updates:
       default-days: 7
 
   - package-ecosystem: 'pub'
+    directory: '/packages/integrations/rudder_integration_clevertap_flutter'
+    open-pull-requests-limit: 0
+    schedule:
+      interval: 'monthly'
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: 'pub'
+    directory: '/packages/integrations/rudder_integration_facebook_flutter'
+    open-pull-requests-limit: 0
+    schedule:
+      interval: 'monthly'
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: 'pub'
     directory: '/packages/integrations/rudder_integration_firebase_flutter'
     open-pull-requests-limit: 0
     schedule:
@@ -129,24 +81,16 @@ updates:
       default-days: 7
 
   - package-ecosystem: 'pub'
-    directory: '/packages/integrations/rudder_integration_kochava_flutter'
+    directory: '/packages/integrations/rudder_integration_sprig_flutter'
     open-pull-requests-limit: 0
     schedule:
       interval: 'monthly'
     cooldown:
       default-days: 7
 
-  - package-ecosystem: 'pub'
-    directory: '/packages/integrations/rudder_integration_leanplum_flutter'
-    open-pull-requests-limit: 0
-    schedule:
-      interval: 'monthly'
-    cooldown:
-      default-days: 7
-
-  # The embedded iOS plugin's Swift package is active scope; this is not CocoaPods.
+  # The core plugin's Swift package is active scope; this is not CocoaPods.
   - package-ecosystem: 'swift'
-    directory: '/packages/plugins/rudder_plugin_ios/ios/rudder_plugin_ios'
+    directory: '/packages/plugins/rudder_sdk_flutter/ios/rudder_sdk_flutter'
     open-pull-requests-limit: 0
     schedule:
       interval: 'monthly'

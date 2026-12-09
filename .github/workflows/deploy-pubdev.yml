@@ -9,17 +9,17 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: pubdev-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Publish package to pub.dev
+  test:
+    name: Run unit tests
     runs-on: ubuntu-latest
-    environment: pub-dev
+    permissions:
+      contents: read
 
     steps:
       - name: Harden the runner (Audit all outbound calls)
@@ -39,6 +39,62 @@ jobs:
       - name: Checkout package tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Flutter
+        uses: ./.github/actions/setup-flutter
+        with:
+          version: '3.47.3'
+          channel: stable
+          architecture: x64
+          # The Linux archive sha256 from releases_linux.json (stable/linux/flutter_linux_3.47.3-stable.tar.xz). Update it with the version.
+          sha256: 988665565cad9091db1baa54bf6d3868bb40e29719592f3c3a164deefd4208e1
+
+      - name: Install Melos
+        run: |
+          dart pub global activate melos 6.3.3
+
+      - name: Install dependencies
+        run: |
+          melos run setup:ci
+
+      - name: Run unit tests
+        run: |
+          melos exec -c 1 --dir-exists="test" --ignore="*example*" -- "flutter test --no-pub"
+
+      - name: Run web unit tests
+        run: |
+          melos run test:web --no-select
+
+  publish:
+    name: Publish package to pub.dev
+    needs: test
+    runs-on: ubuntu-latest
+    environment: pub-dev
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+        with:
+          egress-policy: audit
+
+      - name: Require a package tag
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          if [ "$REF_TYPE" != "tag" ]; then
+            echo "Run this workflow with a package tag as the Git ref." >&2
+            exit 1
+          fi
+
+      - name: Checkout package tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Setup Flutter
@@ -92,7 +148,10 @@ jobs:
 
             available=false
             for attempt in $(seq 1 60); do
-              package_data=$(curl --fail --silent --show-error --retry 3 \
+              # Match the headers of flutter pub get: pub.dev caches the gzip response apart from the plain one.
+              package_data=$(curl --fail --silent --show-error --retry 3 --compressed \
+                -H "Accept: application/vnd.pub.v2+json" \
+                -H "Accept-Encoding: gzip" \
                 "https://pub.dev/api/packages/$dependency")
               if jq -e --arg version "$version" \
                 'any(.versions[]?; .version == $version)' <<< "$package_data" >/dev/null; then
