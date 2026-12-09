@@ -88,8 +88,8 @@ jobs:
           VERSION="${BRANCH_NAME#hotfix-}"
           VERSION="${VERSION#release/}"
 
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Release branch must end with a semantic version such as 5.4.3." >&2
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]]; then
+            echo "Release branch must end with a version such as 5.4.3 or 7.0.0-beta.0." >&2
             exit 1
           fi
 
@@ -348,8 +348,8 @@ jobs:
           VERSION="${BRANCH_NAME#hotfix-}"
           VERSION="${VERSION#release/}"
 
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Release branch must end with a semantic version such as 5.4.3." >&2
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]]; then
+            echo "Release branch must end with a version such as 5.4.3 or 7.0.0-beta.0." >&2
             exit 1
           fi
 
