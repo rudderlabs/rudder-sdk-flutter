@@ -11,8 +11,10 @@ Version 4 wraps the RudderStack Kotlin SDK on Android, the RudderStack Swift SDK
 
 ## Install
 
+Version 4 is a beta. Ask for the beta version, because `flutter pub add` without a version picks the latest 3.x version:
+
 ```bash
-flutter pub add rudder_sdk_flutter
+flutter pub add rudder_sdk_flutter:^4.0.0-beta.0
 ```
 
 ## Use
@@ -114,6 +116,88 @@ The app code is the same on every platform. These rules apply on web:
 - The JavaScript SDK loads the device-mode destinations of the source by itself. The integration packages are for Android and iOS.
 - The SDK ignores the mobile-only settings: lifecycle events, deep links, device ID, gzip, flush policies, and background events in sessions.
 - `Configuration(web: WebConfiguration(loadOptions: {...}))` adds JavaScript SDK load options, for example `setCookieDomain` or `storage` ([load options](https://www.rudderstack.com/docs/sources/event-streams/sdks/rudderstack-javascript-sdk/load-js-sdk/#loading-options)). A key here replaces the value from the shared settings.
+
+## Upgrade from 3.x
+
+4.0 is a new major version. The package name stays `rudder_sdk_flutter`, but the setup and the API change. 4.0 uses the RudderStack Kotlin SDK on Android, the Swift SDK on iOS, and the JavaScript SDK v3 on web.
+
+### Requirements
+
+| | 3.x | 4.0 |
+|---|---|---|
+| Flutter | 3.0 or later | 3.44 or later |
+| Dart | 3.0 or later | 3.12 or later |
+| Android | API 16 or later, Java 8 | API 24 or later, Java 17 |
+| iOS | 15 or later, CocoaPods or Swift Package Manager | 15 or later, Swift Package Manager only |
+
+### Dependencies
+
+1. In `pubspec.yaml`, ask for the beta:
+
+   ```yaml
+   dependencies:
+     rudder_sdk_flutter: ^4.0.0-beta.0
+   ```
+
+2. Remove `rudder_sdk_flutter_platform_interface`, `rudder_plugin_android`, `rudder_plugin_ios`, `rudder_plugin_web` and `rudder_plugin_db_encryption`. 4.0 does not use them.
+3. Move each device-mode integration to its 4.0 version:
+
+   | Package | 4.0 version | Class |
+   |---|---|---|
+   | `rudder_integration_adjust_flutter` | `^4.0.0-beta.0` | `AdjustIntegration` |
+   | `rudder_integration_appsflyer_flutter` | `^3.0.0-beta.0` | `AppsFlyerIntegration` |
+   | `rudder_integration_braze_flutter` | `^3.0.0-beta.0` | `BrazeIntegration` |
+   | `rudder_integration_firebase_flutter` | `^5.0.0-beta.0` | `FirebaseIntegration` |
+   | `rudder_integration_clevertap_flutter` (new) | `^1.0.0-beta.0` | `CleverTapIntegration` |
+   | `rudder_integration_facebook_flutter` (new) | `^1.0.0-beta.0` | `FacebookIntegration` |
+   | `rudder_integration_sprig_flutter` (new) | `^1.0.0-beta.0` | `SprigIntegration` |
+
+   4.0 has no Amplitude, AppCenter, Kochava or Leanplum package. Apps that need them stay on 3.x.
+
+4. Replace the 3.x imports with `import 'package:rudder_sdk_flutter/rudder_sdk_flutter.dart';`.
+
+### Setup
+
+3.x had one shared `RudderController`. In 4.0, the app creates one `Analytics` instance for each write key:
+
+```dart
+late final Analytics analytics;
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  analytics = Analytics(Configuration(
+    writeKey: '<write key>',
+    dataPlaneUrl: '<data plane URL>',
+    integrations: const [FirebaseIntegration()],
+  ));
+  runApp(const MyApp());
+}
+```
+
+- Call `WidgetsFlutterBinding.ensureInitialized()` before you create `Analytics`.
+- `dataPlaneUrl` is required.
+- On Android and iOS, the app can create more than one instance, one for each write key. A second instance for a write key that is in use throws a `StateError`. On web, a page can use one write key only.
+
+### Calls
+
+Each call returns a `Future`. Properties and traits are plain maps, not builder objects:
+
+```dart
+await analytics.track('Order Completed', properties: {'revenue': 30.5});
+await analytics.identify(userId: 'user-1', traits: {'plan': 'gold'});
+```
+
+`reset()` changes: in 3.x, it keeps the anonymous ID. In 4.0, it also clears the anonymous ID. To keep the 3.x behavior:
+
+```dart
+await analytics.reset(const ResetOptions(entries: ResetEntries(anonymousId: false)));
+```
+
+### Your users' data
+
+When a user updates the app, 4.0 moves the anonymous ID, the user ID and the traits from 3.x on the first start. A user who opted out in 3.x starts 4.0 as a new install, because the opt-out does not carry over.
+
+4.0 does not have stored-event encryption, automatic screen events, `optOut`, `putDeviceToken`, `putAdvertisingId` or `putAnonymousId`.
 
 ## Contact us
 
