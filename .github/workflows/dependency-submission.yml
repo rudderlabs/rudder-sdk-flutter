@@ -2,27 +2,10 @@ name: Gradle Dependency Submission
 
 on:
   push:
-    branches: [develop]
-    paths:
-      - '**/*.gradle'
-      - '**/*.gradle.kts'
-      - '**/gradle.properties'
-      - '**/gradle.lockfile'
-      - '**/gradle/dependency-locks/**'
-      - 'gradle/**'
-      - 'gradlew*'
-      - 'scripts/**'
-      - '.github/scripts/**'
-      - '.github/gradle/**'
-      - '**/pubspec.yaml'
-      - '**/pubspec.lock'
-      - '**/Package.swift'
-      - '**/Package.resolved'
-      - 'example/**'
-      - 'packages/**'
-      - '**/gradle/**'
-      - '**/gradlew*'
-      - '.github/workflows/dependency-submission.yml'
+    # Every head commit of the 3.x line needs its own snapshot: the dependency
+    # graph compare API, which DAMP reads for this branch, looks snapshots up by
+    # commit. So push runs have no paths filter.
+    branches: [develop-v3]
   pull_request:
     paths:
       - '**/*.gradle'
@@ -44,8 +27,8 @@ on:
       - '**/gradle/**'
       - '**/gradlew*'
       - '.github/workflows/dependency-submission.yml'
-  schedule:
-    - cron: '23 6 * * 1' # Weekly refresh for dependencies with version ranges.
+  # GitHub runs scheduled workflows only from the default branch. The weekly
+  # refresh for this branch is dispatched by the workflow on develop.
   workflow_dispatch:
 
 permissions:
@@ -136,7 +119,7 @@ jobs:
     name: Submit dependency graph
     needs: generate-dependency-graph
     # Manual runs on other branches and all pull requests only generate artifacts.
-    if: github.ref == 'refs/heads/develop' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/develop-v3' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
