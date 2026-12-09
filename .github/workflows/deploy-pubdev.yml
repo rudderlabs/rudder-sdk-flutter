@@ -148,7 +148,9 @@ jobs:
 
             available=false
             for attempt in $(seq 1 60); do
+              # flutter pub get reads this media type, which pub.dev caches apart from the plain API response.
               package_data=$(curl --fail --silent --show-error --retry 3 \
+                -H "Accept: application/vnd.pub.v2+json" \
                 "https://pub.dev/api/packages/$dependency")
               if jq -e --arg version "$version" \
                 'any(.versions[]?; .version == $version)' <<< "$package_data" >/dev/null; then
