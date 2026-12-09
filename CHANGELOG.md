@@ -3,6 +3,81 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-09
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`rudder_integration_adjust_flutter` - `v3.0.1`](#rudder_integration_adjust_flutter---v301)
+ - [`rudder_integration_amplitude_flutter` - `v3.0.1`](#rudder_integration_amplitude_flutter---v301)
+ - [`rudder_integration_appcenter_flutter` - `v2.3.9`](#rudder_integration_appcenter_flutter---v239)
+ - [`rudder_integration_appsflyer_flutter` - `v2.2.1`](#rudder_integration_appsflyer_flutter---v221)
+ - [`rudder_integration_kochava_flutter` - `v2.3.9`](#rudder_integration_kochava_flutter---v239)
+ - [`rudder_integration_leanplum_flutter` - `v2.3.9`](#rudder_integration_leanplum_flutter---v239)
+ - [`rudder_plugin_android` - `v3.3.2`](#rudder_plugin_android---v332)
+ - [`rudder_sdk_flutter_monorepo` - `v6.0.1`](#rudder_sdk_flutter_monorepo---v601)
+ - [`rudder_sdk_flutter` - `v3.4.3`](#rudder_sdk_flutter---v343)
+ - [`rudder_plugin_db_encryption` - `v1.5.9`](#rudder_plugin_db_encryption---v159)
+ - [`rudder_integration_firebase_flutter` - `v4.5.1`](#rudder_integration_firebase_flutter---v451)
+ - [`rudder_integration_braze_flutter` - `v2.8.1`](#rudder_integration_braze_flutter---v281)
+
+Packages with dependency updates only:
+
+> Packages listed below depend on other packages in this workspace that have had changes. Their versions have been incremented to bump the minimum dependency versions of the packages they depend upon in this project.
+
+ - `rudder_sdk_flutter` - `v3.4.3`
+ - `rudder_plugin_db_encryption` - `v1.5.9`
+ - `rudder_integration_firebase_flutter` - `v4.5.1`
+ - `rudder_integration_braze_flutter` - `v2.8.1`
+
+---
+
+#### `rudder_integration_adjust_flutter` - `v3.0.1`
+
+ - **FIX**: upgrade vulnerable android dependencies in the flutter plugins ([#405](https://github.com/rudderlabs/rudder-sdk-flutter/issues/405)). ([0fd8e776](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0fd8e7766d70cc9d58a9a024beef0328faec4c67))
+
+#### `rudder_integration_amplitude_flutter` - `v3.0.1`
+
+ - **FIX**: upgrade vulnerable android dependencies in the flutter plugins ([#405](https://github.com/rudderlabs/rudder-sdk-flutter/issues/405)). ([0fd8e776](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0fd8e7766d70cc9d58a9a024beef0328faec4c67))
+
+#### `rudder_integration_appcenter_flutter` - `v2.3.9`
+
+ - **FIX**: upgrade vulnerable android dependencies in the flutter plugins ([#405](https://github.com/rudderlabs/rudder-sdk-flutter/issues/405)). ([0fd8e776](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0fd8e7766d70cc9d58a9a024beef0328faec4c67))
+
+#### `rudder_integration_appsflyer_flutter` - `v2.2.1`
+
+ - **DOCS**: start appsflyer on ios each time the app becomes active ([#402](https://github.com/rudderlabs/rudder-sdk-flutter/issues/402)). ([776ae6e3](https://github.com/rudderlabs/rudder-sdk-flutter/commit/776ae6e3c8e3d000d7f65d4693539c3457b889a6))
+
+#### `rudder_integration_kochava_flutter` - `v2.3.9`
+
+ - **FIX**: upgrade vulnerable android dependencies in the flutter plugins ([#405](https://github.com/rudderlabs/rudder-sdk-flutter/issues/405)). ([0fd8e776](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0fd8e7766d70cc9d58a9a024beef0328faec4c67))
+
+#### `rudder_integration_leanplum_flutter` - `v2.3.9`
+
+ - **FIX**: upgrade vulnerable android dependencies in the flutter plugins ([#405](https://github.com/rudderlabs/rudder-sdk-flutter/issues/405)). ([0fd8e776](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0fd8e7766d70cc9d58a9a024beef0328faec4c67))
+
+#### `rudder_plugin_android` - `v3.3.2`
+
+ - **FIX**: upgrade vulnerable android dependencies in the flutter plugins ([#405](https://github.com/rudderlabs/rudder-sdk-flutter/issues/405)). ([0fd8e776](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0fd8e7766d70cc9d58a9a024beef0328faec4c67))
+
+#### `rudder_sdk_flutter_monorepo` - `v6.0.1`
+
+ - **FIX**: upgrade vulnerable android dependencies in the flutter plugins ([#405](https://github.com/rudderlabs/rudder-sdk-flutter/issues/405)). ([0fd8e776](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0fd8e7766d70cc9d58a9a024beef0328faec4c67))
+ - **DOCS**: start appsflyer on ios each time the app becomes active ([#402](https://github.com/rudderlabs/rudder-sdk-flutter/issues/402)). ([776ae6e3](https://github.com/rudderlabs/rudder-sdk-flutter/commit/776ae6e3c8e3d000d7f65d4693539c3457b889a6))
+
+## 6.0.1
+
+ - **FIX**: upgrade vulnerable android dependencies in the flutter plugins ([#405](https://github.com/rudderlabs/rudder-sdk-flutter/issues/405)). ([0fd8e776](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0fd8e7766d70cc9d58a9a024beef0328faec4c67))
+ - **DOCS**: start appsflyer on ios each time the app becomes active ([#402](https://github.com/rudderlabs/rudder-sdk-flutter/issues/402)). ([776ae6e3](https://github.com/rudderlabs/rudder-sdk-flutter/commit/776ae6e3c8e3d000d7f65d4693539c3457b889a6))
+
+
 ## 2026-11-23
 
 ### Changes

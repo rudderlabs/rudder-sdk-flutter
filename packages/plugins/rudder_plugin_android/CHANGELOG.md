@@ -1,3 +1,7 @@
+## 3.3.2
+
+ - **FIX**: upgrade vulnerable android dependencies in the flutter plugins ([#405](https://github.com/rudderlabs/rudder-sdk-flutter/issues/405)). ([0fd8e776](https://github.com/rudderlabs/rudder-sdk-flutter/commit/0fd8e7766d70cc9d58a9a024beef0328faec4c67))
+
 ## 3.3.1
 
  - **FIX**: guard kotlin plugin apply for agp 9 built-in kotlin ([#368](https://github.com/rudderlabs/rudder-sdk-flutter/issues/368)). ([4c25cc28](https://github.com/rudderlabs/rudder-sdk-flutter/commit/4c25cc2866543a226c9f6335757a9f33174da106))

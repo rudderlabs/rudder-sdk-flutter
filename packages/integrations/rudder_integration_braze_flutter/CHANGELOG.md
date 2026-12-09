@@ -1,3 +1,7 @@
+## 2.8.1
+
+ - Update a dependency to the latest release.
+
 ## 2.8.0
 
  - **FEAT**: add swift package manager support to the braze plugin ([#382](https://github.com/rudderlabs/rudder-sdk-flutter/issues/382)). ([fb9fbcd7](https://github.com/rudderlabs/rudder-sdk-flutter/commit/fb9fbcd708bd15d1864536e5b472d839af81ef27))

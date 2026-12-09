@@ -1,3 +1,7 @@
+## 4.5.1
+
+ - Update a dependency to the latest release.
+
 ## 4.5.0
 
  - **FEAT**: add swift package manager support to the firebase plugin ([#384](https://github.com/rudderlabs/rudder-sdk-flutter/issues/384)). ([dcad30cd](https://github.com/rudderlabs/rudder-sdk-flutter/commit/dcad30cde39c07ad1f803a16bb7d9faf43f513d9))
