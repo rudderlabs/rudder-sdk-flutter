@@ -1,6 +1,8 @@
 # Native dependency inventory
 
-The workflow uses Flutter 3.50.0 and JDK 17. The consumer uses the Android toolchain of the `flutter create` template of that Flutter version.
+The workflow uses Flutter 3.50.0 and JDK 17. The consumer uses the Android toolchain of the `flutter create` template of that Flutter version, with two changes: the workflow sets the Android Gradle Plugin (AGP) to `CONSUMER_AGP_VERSION` (9.5.3) and Gradle to `CONSUMER_GRADLE_VERSION` (9.6.1). AGP 9.5.3 needs Gradle 9.6.0 or later.
+
+AGP 9.5.3 replaces the Unified Test Platform of the template's AGP 9.3.1, which brings in vulnerable netty versions. The preparation script sets the versions in the consumer's `settings.gradle.kts` and Gradle wrapper properties. Passing `-Pflutter.internal.agpVersion` aligns Flutter's included `flutter_tools/gradle` build with the same version. The 3.x line on `develop-v3` uses AGP 9.5.3 for the same reason.
 
 The single generated consumer at `.dependency-consumers/local` is a new app from `flutter create`. Its manifest selects every current local package and overrides transitive published selections with those sources. A guard checks every local Android plugin. Generated files are ignored.
 
