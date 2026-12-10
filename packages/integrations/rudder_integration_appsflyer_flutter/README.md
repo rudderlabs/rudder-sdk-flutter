@@ -5,7 +5,7 @@ This package sends events to AppsFlyer on the device. It adds the RudderStack Ko
 ## Use
 
 1. Add AppsFlyer as a destination of your source in the [RudderStack dashboard](https://app.rudderstack.com/).
-2. Add the package and the SDK. Version 4 of the SDK is a beta, so ask for the beta versions. Without a version, `flutter pub add` can pick the 3.x packages:
+2. Add the package and the SDK. Version 4 of the SDK is a beta, so ask for the beta versions. Without a version, `flutter pub add` can pick older stable versions:
 
    ```bash
    flutter pub add rudder_sdk_flutter:^4.0.0-beta.0 rudder_integration_appsflyer_flutter:^3.0.0-beta.0
