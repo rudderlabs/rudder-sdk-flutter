@@ -154,6 +154,26 @@ jobs:
           dependency-graph: download-and-submit
           cache-disabled: true
 
+  refresh-maintenance-graph:
+    name: Refresh the develop-v3 graph
+    # Scheduled runs exist only on the default branch. Start the develop-v3
+    # workflow, which submits the 3.x graph for that branch.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+        with:
+          egress-policy: audit
+
+      - name: Dispatch the develop-v3 workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run dependency-submission.yml --repo "$GITHUB_REPOSITORY" --ref develop-v3
+
   validate-swift-resolution:
     name: Validate embedded Swift package lock
     runs-on: macos-latest
