@@ -5,10 +5,10 @@ This package sends events to Facebook App Events on the device. It adds the Rudd
 ## Use
 
 1. Add Facebook App Events as a destination of your source in the [RudderStack dashboard](https://app.rudderstack.com/).
-2. Add the package:
+2. Add the package and the SDK. Version 4 of the SDK is a beta, so ask for the beta versions. Without a version, `flutter pub add` can pick older stable versions:
 
    ```bash
-   flutter pub add rudder_integration_facebook_flutter
+   flutter pub add rudder_sdk_flutter:^4.0.0-beta.0 rudder_integration_facebook_flutter:^1.0.0-beta.0
    ```
 
 3. Set up the Facebook SDK in your app. The integration does not set it up.

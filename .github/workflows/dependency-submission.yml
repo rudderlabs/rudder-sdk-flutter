@@ -62,6 +62,8 @@ jobs:
       # Keep test/build dependencies in the graph, with development scope.
       DEPENDENCY_GRAPH_RUNTIME_INCLUDE_CONFIGURATIONS: '.*[Rr]untimeClasspath'
       DEPENDENCY_GRAPH_RUNTIME_EXCLUDE_CONFIGURATIONS: '.*[Tt]est.*'
+      CONSUMER_AGP_VERSION: '9.5.3'
+      CONSUMER_GRADLE_VERSION: '9.6.1'
     steps:
       - name: Harden the runner
         uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
@@ -105,6 +107,7 @@ jobs:
           additional-arguments: >-
             --no-configuration-cache --no-configure-on-demand --no-daemon
             --init-script ${{ github.workspace }}/.github/gradle/verify-dependency-resolution.init.gradle
+            -Pflutter.internal.agpVersion=${{ env.CONSUMER_AGP_VERSION }}
 
       - name: Check dependency inventory
         shell: python
@@ -150,6 +153,26 @@ jobs:
         with:
           dependency-graph: download-and-submit
           cache-disabled: true
+
+  refresh-maintenance-graph:
+    name: Refresh the develop-v3 graph
+    # Scheduled runs exist only on the default branch. Start the develop-v3
+    # workflow, which submits the 3.x graph for that branch.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+        with:
+          egress-policy: audit
+
+      - name: Dispatch the develop-v3 workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run dependency-submission.yml --repo "$GITHUB_REPOSITORY" --ref develop-v3
 
   validate-swift-resolution:
     name: Validate embedded Swift package lock

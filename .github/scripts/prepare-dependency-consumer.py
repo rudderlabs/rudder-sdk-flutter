@@ -24,6 +24,30 @@ subprocess.run(
     [flutter, "create", "--platforms=android", "--project-name", "rudder_dependency_consumer", str(consumer)],
     check=True,
 )
+versions = {name: os.environ.get(name) for name in ("CONSUMER_AGP_VERSION", "CONSUMER_GRADLE_VERSION")}
+for name, version in versions.items():
+    if not version:
+        raise SystemExit(f"{name} must name the toolchain version for the consumer")
+
+
+def set_version(path, pattern, version):
+    text, count = re.subn(pattern, rf"\g<1>{version}\g<2>", path.read_text())
+    if count != 1:
+        raise SystemExit(f"No version matches {pattern} in {path}")
+    path.write_text(text)
+
+
+set_version(
+    consumer / "android/settings.gradle.kts",
+    r'(id\("com\.android\.application"\) version ")[^"]+(")',
+    versions["CONSUMER_AGP_VERSION"],
+)
+# The consumer's AGP needs a newer Gradle than the template's wrapper.
+set_version(
+    consumer / "android/gradle/wrapper/gradle-wrapper.properties",
+    r"(distributions/gradle-)[^-]+(-(?:all|bin)\.zip)",
+    versions["CONSUMER_GRADLE_VERSION"],
+)
 for manifest in sorted((root / "packages").glob("*/*/pubspec.yaml")):
     match = re.search(r"^name:\s*([a-zA-Z0-9_]+)", manifest.read_text(), re.MULTILINE)
     if not match:

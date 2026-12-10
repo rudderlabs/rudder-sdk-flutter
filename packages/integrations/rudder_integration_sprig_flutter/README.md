@@ -5,10 +5,10 @@ This package sends events to Sprig on the device. It adds the RudderStack Kotlin
 ## Use
 
 1. Add Sprig as a destination of your source in the [RudderStack dashboard](https://app.rudderstack.com/).
-2. Add the package:
+2. Add the package and the SDK. Version 4 of the SDK is a beta, so ask for the beta versions. Without a version, `flutter pub add` can pick older stable versions:
 
    ```bash
-   flutter pub add rudder_integration_sprig_flutter
+   flutter pub add rudder_sdk_flutter:^4.0.0-beta.0 rudder_integration_sprig_flutter:^1.0.0-beta.0
    ```
 
 3. Add the integration to the configuration:

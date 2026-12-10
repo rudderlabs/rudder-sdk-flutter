@@ -34,6 +34,8 @@ jobs:
           git config user.email noreply@github.com
 
       - name: Create hotfix branch
+        env:
+          HOTFIX_BRANCH_NAME: ${{ github.event.inputs.hotfix_branch_name }}
         run: |
           chmod +x scripts/create-hotfix-branch.sh
-          ./scripts/create-hotfix-branch.sh "${{ github.event.inputs.hotfix_branch_name }}"
+          ./scripts/create-hotfix-branch.sh "$HOTFIX_BRANCH_NAME"
