@@ -54,5 +54,5 @@ kotlin {
 // `api` lets native app code build the integration with its own vendor instance. The vendor's Flutter plugin can raise the vendor version.
 dependencies {
     api("com.rudderstack.integration.kotlin:braze:3.0.0")
-    api("com.braze:android-sdk-ui") { version { require("35.0.0") } }
+    api("com.braze:android-sdk-ui") { version { require("[45.0.0, 46.0.0)") } }
 }
