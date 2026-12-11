@@ -325,6 +325,20 @@ jobs:
           GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
 
 
+  post-release-sanity:
+    name: Post-release sanity
+    needs: release
+    if: ${{ needs.release.result == 'success' }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/release-sanity.yml
+    with:
+      phase: post-release
+    secrets:
+      RELEASE_PRIVATE_KEY: ${{ secrets.RELEASE_PRIVATE_KEY }}
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+
   notify-slack:
     name: Notify Slack about the release result
     needs: [test, release]
