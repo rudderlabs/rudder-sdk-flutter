@@ -5,19 +5,33 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class LaunchDeepLinkTest {
     @Test
     fun `each write key sends the deep link of one intent once`() {
         val sent = SentDeepLinks()
         val intent = Any()
+        val sends = mutableListOf<String>()
 
-        assertTrue(sent.claim(intent, KEY))
-        assertFalse(sent.claim(intent, KEY), "a new instance for the same key must not send it again")
-        assertTrue(sent.claim(intent, OTHER_KEY), "each instance sends its own event, as in a native app")
-        assertTrue(sent.claim(Any(), KEY), "a new delivery of the same URL is a new deep link")
+        sent.record(intent, KEY) { sends += "first" }
+        sent.record(intent, KEY) { sends += "same key again" }
+        sent.record(intent, OTHER_KEY) { sends += "other key" }
+        sent.record(Any(), KEY) { sends += "new intent" }
+
+        assertEquals(listOf("first", "other key", "new intent"), sends)
+    }
+
+    @Test
+    fun `after an attach records the deep link, a new instance for the key does not send it`() {
+        val sent = SentDeepLinks()
+        val intent = Any()
+        val sends = mutableListOf<String>()
+
+        sent.record(intent, KEY)
+        sent.record(intent, KEY) { sends += "after shutdown and a new start" }
+        sent.record(intent, OTHER_KEY) { sends += "other key" }
+
+        assertEquals(listOf("other key"), sends)
     }
 
     @Test

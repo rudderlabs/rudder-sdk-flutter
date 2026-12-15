@@ -1,21 +1,22 @@
 package com.rudderstack.sdk.flutter
 
 import android.app.Activity
-import com.rudderstack.sdk.kotlin.android.Analytics
+import android.net.Uri
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.util.WeakHashMap
 
-private const val DEEP_LINK_OPENED = "Deep Link Opened"
+internal const val DEEP_LINK_OPENED = "Deep Link Opened"
 
 /** The intents whose deep link an instance already sent, by write key. An intent leaves when its activity is gone. */
 internal class SentDeepLinks {
     private val writeKeysByIntent = WeakHashMap<Any, MutableSet<String>>()
 
-    /** Returns `true` only the first time for [intent] and [writeKey]. */
-    fun claim(intent: Any, writeKey: String): Boolean = synchronized(this) {
-        writeKeysByIntent.getOrPut(intent) { mutableSetOf() }.add(writeKey)
+    /** Records [intent] for [writeKey], and runs [send] only when the key had not recorded the intent before. */
+    fun record(intent: Any, writeKey: String, send: () -> Unit = {}) {
+        val first = synchronized(this) { writeKeysByIntent.getOrPut(intent) { mutableSetOf() }.add(writeKey) }
+        if (first) send()
     }
 }
 
@@ -28,11 +29,7 @@ internal fun deepLinkProperties(url: String, queryParameters: Map<String, String
     put("url", url)
 }
 
-/** Sends the deep link of an [activity] that Android created before Dart started this instance, which the Kotlin SDK misses. */
-internal fun Analytics.trackLaunchDeepLink(activity: Activity?, writeKey: String, sent: SentDeepLinks) {
-    val intent = activity?.intent ?: return
-    val uri = intent.data ?: return
+internal fun Activity.deepLinkProperties(uri: Uri): JsonObject {
     val queryParameters = if (uri.isHierarchical) uri.queryParameterNames.associateWith { uri.getQueryParameter(it) } else emptyMap()
-    val properties = deepLinkProperties(uri.toString(), queryParameters, activity.referrer?.toString())
-    if (sent.claim(intent, writeKey)) track(DEEP_LINK_OPENED, properties)
+    return deepLinkProperties(uri.toString(), queryParameters, referrer?.toString())
 }

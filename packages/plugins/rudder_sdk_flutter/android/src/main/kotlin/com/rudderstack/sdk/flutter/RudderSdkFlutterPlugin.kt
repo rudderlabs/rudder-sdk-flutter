@@ -74,7 +74,7 @@ class RudderSdkFlutterPlugin : FlutterPlugin, ActivityAware, MethodCallHandler {
                 migration.runBeforeFirstDartStart(writeKey)
                 Analytics(configuration).addIntegrations(arguments.strings("integrations"))
             }.also { migration.closeFallback() }
-            if (!attached && configuration.trackDeepLinks) trackLaunchDeepLink(writeKey)
+            recordLaunchDeepLink(writeKey, send = !attached && configuration.trackDeepLinks)
             return attached
         }
         if (method == "shutdown") {
@@ -98,10 +98,18 @@ class RudderSdkFlutterPlugin : FlutterPlugin, ActivityAware, MethodCallHandler {
         return null
     }
 
-    private fun trackLaunchDeepLink(writeKey: String) {
+    /** Sends the deep link of the current activity, which the Kotlin SDK misses when the activity is older than the instance. */
+    private fun recordLaunchDeepLink(writeKey: String, send: Boolean) {
         // A failed deep link event must not fail the start of the instance.
-        runCatching { instances.find(writeKey)?.trackLaunchDeepLink(activity, writeKey, sentDeepLinks) }
-            .onFailure { Log.w(TAG, "Could not track the deep link that opened the app: $it") }
+        runCatching {
+            val activity = activity ?: return
+            val intent = activity.intent?.takeIf { it.data != null } ?: return
+            // An instance that Dart attaches to tracked this deep link itself, so a later start must not send it.
+            if (!send) return sentDeepLinks.record(intent, writeKey)
+            val analytics = instances.find(writeKey) ?: return
+            val properties = activity.deepLinkProperties(intent.data ?: return)
+            sentDeepLinks.record(intent, writeKey) { analytics.track(DEEP_LINK_OPENED, properties) }
+        }.onFailure { Log.w(TAG, "Could not track the deep link that opened the app: $it") }
     }
 
     private fun attachment(arguments: Map<String, Any?>) = Attachment(this, arguments.string("attachmentId"))
