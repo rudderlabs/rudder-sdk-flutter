@@ -1,18 +1,23 @@
 package com.rudderstack.sdk.flutter
 
+import android.app.Activity
 import android.app.Application
+import android.util.Log
 import com.rudderstack.sdk.kotlin.android.Analytics
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import io.flutter.plugin.common.MethodChannel.Result
 
-class RudderSdkFlutterPlugin : FlutterPlugin, MethodCallHandler {
+class RudderSdkFlutterPlugin : FlutterPlugin, ActivityAware, MethodCallHandler {
     private lateinit var channel: MethodChannel
     private lateinit var application: Application
     private var engine: FlutterEngine? = null
+    private var activity: Activity? = null
 
     // A hot restart drops every Dart object of the engine, but keeps the engine and this plugin.
     private val restartListener = object : FlutterEngine.EngineLifecycleListener {
@@ -34,6 +39,22 @@ class RudderSdkFlutterPlugin : FlutterPlugin, MethodCallHandler {
         instances.detachEngine(this)
     }
 
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        activity = binding.activity
+    }
+
+    override fun onDetachedFromActivityForConfigChanges() {
+        activity = null
+    }
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
+        activity = binding.activity
+    }
+
+    override fun onDetachedFromActivity() {
+        activity = null
+    }
+
     override fun onMethodCall(call: MethodCall, result: Result) {
         try {
             result.success(handle(call.method, call.arguments<Map<String, Any?>>().orEmpty()))
@@ -49,10 +70,12 @@ class RudderSdkFlutterPlugin : FlutterPlugin, MethodCallHandler {
             val migration = v3Migration(application)
             // A bad configuration must fail before the migration moves the user to its write key.
             val configuration = arguments.toConfiguration(application)
-            return instances.create(writeKey, attachment(arguments)) {
+            val attached = instances.create(writeKey, attachment(arguments)) {
                 migration.runBeforeFirstDartStart(writeKey)
                 Analytics(configuration).addIntegrations(arguments.strings("integrations"))
             }.also { migration.closeFallback() }
+            if (!attached && configuration.trackDeepLinks) trackLaunchDeepLink(writeKey)
+            return attached
         }
         if (method == "shutdown") {
             instances.detach(writeKey, attachment(arguments))
@@ -75,11 +98,21 @@ class RudderSdkFlutterPlugin : FlutterPlugin, MethodCallHandler {
         return null
     }
 
+    private fun trackLaunchDeepLink(writeKey: String) {
+        // A failed deep link event must not fail the start of the instance.
+        runCatching { instances.find(writeKey)?.trackLaunchDeepLink(activity, writeKey, sentDeepLinks) }
+            .onFailure { Log.w(TAG, "Could not track the deep link that opened the app: $it") }
+    }
+
     private fun attachment(arguments: Map<String, Any?>) = Attachment(this, arguments.string("attachmentId"))
 
     private companion object {
         const val CHANNEL = "com.rudderstack.sdk.flutter/analytics"
         const val ERROR_CODE = "rudder_error"
+        const val TAG = "Rudder-Flutter"
+
+        // One list for all engines, so a second engine cannot send the same deep link again for a write key.
+        val sentDeepLinks = SentDeepLinks()
     }
 }
 
