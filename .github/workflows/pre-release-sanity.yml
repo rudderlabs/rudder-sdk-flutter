@@ -1,0 +1,30 @@
+# Runs the release sanity on the head of a release PR, before the merge.
+
+name: Pre-release sanity
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pre-release-sanity-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  sanity:
+    name: Pre-release sanity
+    if: startsWith(github.event.pull_request.head.ref, 'release/') || startsWith(github.event.pull_request.head.ref, 'hotfix-release/')
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/release-sanity.yml
+    with:
+      phase: pre-release
+    secrets:
+      RELEASE_PRIVATE_KEY: ${{ secrets.RELEASE_PRIVATE_KEY }}
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}

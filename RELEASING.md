@@ -30,6 +30,9 @@ The expected package settings are in
 
 See the [pub.dev trusted-publishing guide](https://dart.dev/tools/pub/automated-publishing) for the pub.dev setup.
 
+The release sanity uses the release GitHub App to start `flutter-release-sanity.yaml` in
+`rudderlabs/rudder-mobile-sdk-test`. The app needs Actions write access to that repository.
+
 ## Prepare a release
 
 1. Merge all required changes into `develop`.
@@ -90,9 +93,12 @@ pub.dev does not give a pre-release to an app that asks for `^4.0.0`. The app mu
 3. Review the **Release packages** table in the workflow summary.
 4. Confirm that all required checks pass.
 5. Confirm that the `melos publish --dry-run` check passes.
-6. Confirm that the package list matches the Linear release ticket.
-7. Get approval to merge the release pull request.
-8. Merge the pull request with a merge commit.
+6. Read the pre-release sanity result in the Slack thread. The **Pre-release sanity** workflow runs a
+   Flutter subset of the rig scenarios on the release pull request head. The result is advisory.
+   Investigate a failure before you merge.
+7. Confirm that the package list matches the Linear release ticket.
+8. Get approval to merge the release pull request.
+9. Merge the pull request with a merge commit.
 
 Do not merge when a package, version, or changelog entry is unexpected.
 
@@ -146,26 +152,28 @@ Package workflows can start at the same time. A dependent package waits until it
 5. Confirm that the Slack channel has one Flutter release message.
 6. Confirm that the selected Slack thread has the package versions.
 7. Confirm that the selected Slack thread has the back-merge pull request.
-8. Review the back-merge pull request.
-9. Get approval to merge the back-merge pull request.
-10. Merge the back-merge pull request with a merge commit.
-11. Add the GitHub, pub.dev, Snyk, and Sonar links to the Linear release ticket.
-12. Get approval to close the Linear release ticket and the completed release
+8. Read the post-release sanity result in the Slack thread. The **Post-release sanity** job runs the
+   same subset against the published `rudder_sdk_flutter` version.
+9. Review the back-merge pull request.
+10. Get approval to merge the back-merge pull request.
+11. Merge the back-merge pull request with a merge commit.
+12. Add the GitHub, pub.dev, Snyk, and Sonar links to the Linear release ticket.
+13. Get approval to close the Linear release ticket and the completed release
     issues.
-13. Move the release ticket to `Done`.
-14. Move each completed release issue to `Done`.
-15. Confirm that every direct sub-issue of the release automation parent is
+14. Move the release ticket to `Done`.
+15. Move each completed release issue to `Done`.
+16. Confirm that every direct sub-issue of the release automation parent is
     `Done`.
-16. Move the release automation parent to `Done`.
+17. Move the release automation parent to `Done`.
 
 The following evidence shows a successful release:
 
 | Phase | Required evidence |
 | --- | --- |
 | Draft | Release pull request, package table, and Slack thread message |
-| Review | Green CI and a successful pub.dev dry run |
+| Review | Green CI, a successful pub.dev dry run, and the pre-release sanity result |
 | Publish | GitHub release, package tags on the merge commit, and successful package workflows |
-| Verify | Expected versions on pub.dev and Slack success messages |
+| Verify | Expected versions on pub.dev, Slack success messages, and the post-release sanity result |
 | Close | Merged back-merge pull request and completed Linear ticket |
 
 ## Recover from a failure

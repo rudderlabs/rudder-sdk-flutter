@@ -1,0 +1,230 @@
+# Runs the Flutter release sanity in rudder-mobile-sdk-test and posts the verdict in the release thread. Advisory: it never fails a release.
+
+name: Release Sanity
+
+on:
+  workflow_call:
+    inputs:
+      phase:
+        description: "pre-release tests the release PR head from source; post-release tests the published pub.dev version."
+        required: true
+        type: string
+      max_wait_seconds:
+        description: "How long to wait for the suite. Keep at or below 3000, because the app token expires after 60 minutes."
+        required: false
+        type: number
+        default: 3000
+    secrets:
+      RELEASE_PRIVATE_KEY:
+        description: "Private key of the release GitHub App, used to start the suite in the test repository."
+        required: true
+      SLACK_BOT_TOKEN:
+        description: "Slack bot token, for the release thread message."
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  TARGET_REPO: rudderlabs/rudder-mobile-sdk-test
+  TARGET_WORKFLOW: flutter-release-sanity.yaml
+  # GitHub registers `workflow_dispatch` only from the default branch.
+  TARGET_REF: main
+  CHECK_INTERVAL: 60
+  CORRELATION_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  sanity:
+    name: Release sanity
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 90
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        continue-on-error: true
+        uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+        with:
+          egress-policy: audit
+
+      - name: Checkout the release commit
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.phase == 'post-release' && github.event.pull_request.merge_commit_sha || github.event.pull_request.head.sha }}
+
+      - name: Resolve what to test
+        id: target
+        continue-on-error: true
+        env:
+          PHASE: ${{ inputs.phase }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          release_version="${BRANCH#*/}"
+          echo "release_version=$release_version" >> "$GITHUB_OUTPUT"
+          case "$PHASE" in
+            pre-release)
+              { echo "sdk_ref=$HEAD_SHA"; echo "sdk_version="; echo "label=${BRANCH} (${HEAD_SHA:0:7})"; } >> "$GITHUB_OUTPUT" ;;
+            post-release)
+              version=$(sed -n 's/^version:[[:space:]]*//p' packages/plugins/rudder_sdk_flutter/pubspec.yaml | head -1)
+              [ -n "$version" ] || { echo "::error::the release commit has no rudder_sdk_flutter version"; exit 1; }
+              { echo "sdk_ref="; echo "sdk_version=$version"; echo "label=$version"; } >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::phase must be pre-release or post-release, not '$PHASE'"; exit 1 ;;
+          esac
+
+      - name: Generate token
+        id: app-token
+        if: steps.target.outcome == 'success'
+        continue-on-error: true
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_PRIVATE_KEY }}
+          permission-actions: write
+          repositories: rudder-mobile-sdk-test
+
+      - name: Dispatch the suite
+        id: dispatch
+        if: steps.app-token.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PHASE: ${{ inputs.phase }}
+          SDK_REF: ${{ steps.target.outputs.sdk_ref }}
+          SDK_VERSION: ${{ steps.target.outputs.sdk_version }}
+        run: |
+          set -euo pipefail
+          # `suite` is not sent, so the test repository keeps ownership of what the suite covers.
+          jq -n --arg ref "$TARGET_REF" --arg sdk_ref "$SDK_REF" --arg version "$SDK_VERSION" \
+                --arg phase "$PHASE" --arg cid "$CORRELATION_ID" \
+            '{ref: $ref, inputs: {sdk_ref: $sdk_ref, sdk_version: $version, phase: $phase, correlation_id: $cid}}' > dispatch.json
+          gh api --method POST --input dispatch.json "/repos/${TARGET_REPO}/actions/workflows/${TARGET_WORKFLOW}/dispatches"
+          rm -f dispatch.json
+
+          # The dispatch API returns no run id; the suite puts the correlation id in its run name.
+          run_id=""
+          for _ in $(seq 1 20); do
+            sleep 3
+            run_id=$(gh api "/repos/${TARGET_REPO}/actions/workflows/${TARGET_WORKFLOW}/runs?event=workflow_dispatch&per_page=20" \
+              --jq "[.workflow_runs[] | select((.display_title // \"\") | contains(\"[${CORRELATION_ID}]\"))] | first | .id // empty" \
+              2>/dev/null) || run_id=""
+            [ -z "$run_id" ] || break
+          done
+          [ -n "$run_id" ] || { echo "::warning::dispatched $CORRELATION_ID, but no run carried it back within 60s"; exit 1; }
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "run_url=https://github.com/${TARGET_REPO}/actions/runs/${run_id}" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for the suite
+        id: wait
+        if: steps.dispatch.outputs.run_id != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          RUN_ID: ${{ steps.dispatch.outputs.run_id }}
+          RUN_URL: ${{ steps.dispatch.outputs.run_url }}
+          MAX_WAIT: ${{ inputs.max_wait_seconds }}
+        run: |
+          set -uo pipefail
+          # A cancelled release must not leave the suite running.
+          cancel_remote() {
+            gh api --method POST "/repos/${TARGET_REPO}/actions/runs/${RUN_ID}/cancel" >/dev/null 2>&1 || true
+            exit 1
+          }
+          trap cancel_remote SIGTERM SIGINT
+          elapsed=0
+          while [ "$elapsed" -lt "$MAX_WAIT" ]; do
+            status=$(gh api "/repos/${TARGET_REPO}/actions/runs/${RUN_ID}" --jq '.status' 2>/dev/null) || status=""
+            echo "status=${status:-unknown} elapsed=${elapsed}s"
+            if [ "$status" = "completed" ]; then
+              echo "finished=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep "$CHECK_INTERVAL" & wait $!
+            elapsed=$((elapsed + CHECK_INTERVAL))
+          done
+          echo "::warning::stopped waiting after $((MAX_WAIT / 60))m; the suite still runs at $RUN_URL"
+          echo "finished=false" >> "$GITHUB_OUTPUT"
+
+      - name: Read the suite outputs
+        id: outputs
+        if: ${{ !cancelled() && steps.wait.outputs.finished == 'true' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          RUN_ID: ${{ steps.dispatch.outputs.run_id }}
+        run: |
+          set -uo pipefail
+          artifact_id=$(gh api "/repos/${TARGET_REPO}/actions/runs/${RUN_ID}/artifacts" \
+            --jq '.artifacts[] | select(.name == "job-outputs") | .id' 2>/dev/null | head -1) || artifact_id=""
+          case "$artifact_id" in
+            "" | *[!0-9]*) echo "::warning::run $RUN_ID published no job-outputs artifact"; exit 0 ;;
+          esac
+          if ! gh api "/repos/${TARGET_REPO}/actions/artifacts/${artifact_id}/zip" > outputs.zip 2>/dev/null \
+            || ! unzip -q -o outputs.zip -d outputs_dir 2>/dev/null; then
+            echo "::warning::could not read the job-outputs artifact of run $RUN_ID"; exit 0
+          fi
+          json=$(find outputs_dir -name 'outputs.json' -type f | head -1)
+          if [ -z "$json" ] || ! jq empty "$json" 2>/dev/null; then
+            echo "::warning::job-outputs held no readable JSON"; exit 0
+          fi
+          {
+            echo "has_outputs=true"
+            echo "success=$(jq -r '.test_status.success // false' "$json")"
+            echo "summary=$(jq -r '.test_status.summary // ""' "$json" | tr '\n\r' '  ')"
+          } >> "$GITHUB_OUTPUT"
+          rm -rf outputs.zip outputs_dir
+
+      - name: Build the verdict
+        id: verdict
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          PHASE: ${{ inputs.phase }}
+          LABEL: ${{ steps.target.outputs.label }}
+          RUN_URL: ${{ steps.dispatch.outputs.run_url }}
+          FINISHED: ${{ steps.wait.outputs.finished }}
+          HAS_OUTPUTS: ${{ steps.outputs.outputs.has_outputs }}
+          SUCCESS: ${{ steps.outputs.outputs.success }}
+          SUMMARY: ${{ steps.outputs.outputs.summary }}
+        run: |
+          set -euo pipefail
+          if [ "$HAS_OUTPUTS" = "true" ] && [ "$SUCCESS" = "true" ]; then
+            icon=":white_check_mark:"; headline="$PHASE sanity passed"; detail="$SUMMARY"
+          elif [ "$HAS_OUTPUTS" = "true" ]; then
+            icon=":x:"; headline="$PHASE sanity failed"; detail="$SUMMARY"
+          elif [ -z "$RUN_URL" ]; then
+            icon=":warning:"; headline="$PHASE sanity could not start"; detail="Check the Release Sanity job of this run."
+          elif [ "$FINISHED" = "false" ]; then
+            icon=":hourglass:"; headline="$PHASE sanity did not finish in time"; detail="The suite still runs."
+          else
+            icon=":warning:"; headline="$PHASE sanity reported nothing"; detail="Open the suite run to see why."
+          fi
+          msg="${icon} *Flutter SDK${LABEL:+ $LABEL} - ${headline}*"$'\n'"${detail}"
+          [ -z "$RUN_URL" ] || msg+=$'\n'"<${RUN_URL}|Suite run>"
+          echo "### ${icon} ${headline}" >> "$GITHUB_STEP_SUMMARY"
+          echo "${detail} ${RUN_URL}" >> "$GITHUB_STEP_SUMMARY"
+          delimiter=$(openssl rand -hex 16)
+          { echo "text<<$delimiter"; echo "$msg"; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
+
+      - name: Read release thread data
+        id: thread
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: ./.github/actions/slack-release-notify
+        with:
+          mode: download-artifact
+          release_version: ${{ steps.target.outputs.release_version }}
+
+      - name: Post the verdict to the release thread
+        if: ${{ !cancelled() && steps.thread.outputs.channel_id != '' && steps.thread.outputs.thread_ts != '' }}
+        continue-on-error: true
+        uses: ./.github/actions/slack-release-notify
+        with:
+          mode: post-thread
+          slack_bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
+          channel_id: ${{ steps.thread.outputs.channel_id }}
+          thread_ts: ${{ steps.thread.outputs.thread_ts }}
+          message: ${{ steps.verdict.outputs.text }}
