@@ -41,13 +41,19 @@ class LaunchDeepLinkTest {
 
         // Stands in for the SDK registry, and for the native code that stops an instance.
         private val runningInstances = mutableMapOf<String, Instance>()
-        private val list = InstanceList<Instance>(findRunning = { runningInstances[it] }) { runningInstances.values.remove(it) }
+        private val list = InstanceList<Instance>(findRunning = ::findRunning) { runningInstances.values.remove(it) }
         private val sent = SentDeepLinks()
         private val intent = Any()
         private val sends = mutableListOf<String>()
 
-        private fun dartStarts(tracksDeepLinks: Boolean) =
-            list.create(KEY, Attachment(Any(), "a")) { Instance(tracksDeepLinks).also { runningInstances[KEY] = it } }
+        private var nativeRunsCoreInstance = false
+
+        // As in the plugin, the lookup throws when native code runs a core instance, which is not an Android instance, for the key.
+        private fun findRunning(writeKey: String) =
+            if (writeKey == OTHER_KEY && nativeRunsCoreInstance) error("A core instance runs for this write key") else runningInstances[writeKey]
+
+        private fun dartStarts(tracksDeepLinks: Boolean, writeKey: String = KEY) =
+            list.create(writeKey, Attachment(Any(), writeKey)) { Instance(tracksDeepLinks).also { runningInstances[writeKey] = it } }
 
         private fun activityOpens() = sent.recordTrackedByKotlin(intent, list.running().mapValues { it.value.tracksDeepLinks })
 
@@ -56,6 +62,17 @@ class LaunchDeepLinkTest {
         @Test
         fun `a deep link that the running instance tracked is not sent again by a new instance`() {
             dartStarts(tracksDeepLinks = true)
+            activityOpens()
+            newInstanceSends()
+
+            assertEquals(emptyList(), sends)
+        }
+
+        @Test
+        fun `a key whose lookup throws does not stop the record for the other keys`() {
+            dartStarts(tracksDeepLinks = true)
+            dartStarts(tracksDeepLinks = true, writeKey = OTHER_KEY)
+            nativeRunsCoreInstance = true
             activityOpens()
             newInstanceSends()
 

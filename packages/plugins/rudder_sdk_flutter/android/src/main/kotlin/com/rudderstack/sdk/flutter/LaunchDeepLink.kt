@@ -35,9 +35,7 @@ internal val sentDeepLinks = SentDeepLinks()
 internal object DeepLinksTrackedByKotlin : Application.ActivityLifecycleCallbacks {
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
         val intent = activity.intent?.takeIf { it.data != null } ?: return
-        // A non-Android core instance makes the lookup throw. The Kotlin SDK tracks nothing for it either.
-        val running = runCatching { instances.running() }.getOrDefault(emptyMap())
-        sentDeepLinks.recordTrackedByKotlin(intent, running.mapValues { it.value.tracksDeepLinks })
+        sentDeepLinks.recordTrackedByKotlin(intent, instances.running().mapValues { it.value.tracksDeepLinks })
     }
 
     override fun onActivityStarted(activity: Activity) = Unit
