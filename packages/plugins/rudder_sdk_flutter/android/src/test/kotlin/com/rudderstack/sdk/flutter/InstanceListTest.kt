@@ -203,6 +203,18 @@ class InstanceListTest {
     }
 
     @Test
+    fun `running lists the instance that runs for each key that Dart uses, and leaves out a stopped one`() {
+        list.create(KEY, Attachment(engine1, "a"), starts("first"))
+        val native = starts("native", "other-key")()
+        list.create("other-key", Attachment(engine1, "b")) { error("must use the native instance") }
+        assertEquals(mapOf(KEY to list.find(KEY), "other-key" to native), list.running())
+
+        synchronized(running) { running.remove("other-key") }
+        list.detach(KEY, Attachment(engine1, "a"))
+        assertEquals(emptyMap(), list.running())
+    }
+
+    @Test
     fun `write keys are independent`() {
         list.create(KEY, Attachment(engine1, "a"), starts("first"))
         list.create("other-key", Attachment(engine1, "a"), starts("second", "other-key"))

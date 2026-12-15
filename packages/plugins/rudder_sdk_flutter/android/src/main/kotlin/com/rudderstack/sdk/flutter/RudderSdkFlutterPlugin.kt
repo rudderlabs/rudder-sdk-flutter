@@ -1,18 +1,23 @@
 package com.rudderstack.sdk.flutter
 
+import android.app.Activity
 import android.app.Application
+import android.util.Log
 import com.rudderstack.sdk.kotlin.android.Analytics
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import io.flutter.plugin.common.MethodChannel.Result
 
-class RudderSdkFlutterPlugin : FlutterPlugin, MethodCallHandler {
+class RudderSdkFlutterPlugin : FlutterPlugin, ActivityAware, MethodCallHandler {
     private lateinit var channel: MethodChannel
     private lateinit var application: Application
     private var engine: FlutterEngine? = null
+    private var activity: Activity? = null
 
     // A hot restart drops every Dart object of the engine, but keeps the engine and this plugin.
     private val restartListener = object : FlutterEngine.EngineLifecycleListener {
@@ -22,6 +27,8 @@ class RudderSdkFlutterPlugin : FlutterPlugin, MethodCallHandler {
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         application = binding.applicationContext as Application
+        // Also here, for an app that turns off App Startup.
+        application.observeDeepLinksTrackedByKotlin()
         channel = MethodChannel(binding.binaryMessenger, CHANNEL).also { it.setMethodCallHandler(this) }
         @Suppress("DEPRECATION")
         engine = binding.flutterEngine.also { it.addEngineLifecycleListener(restartListener) }
@@ -32,6 +39,22 @@ class RudderSdkFlutterPlugin : FlutterPlugin, MethodCallHandler {
         engine?.removeEngineLifecycleListener(restartListener)
         engine = null
         instances.detachEngine(this)
+    }
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        activity = binding.activity
+    }
+
+    override fun onDetachedFromActivityForConfigChanges() {
+        activity = null
+    }
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
+        activity = binding.activity
+    }
+
+    override fun onDetachedFromActivity() {
+        activity = null
     }
 
     override fun onMethodCall(call: MethodCall, result: Result) {
@@ -49,10 +72,12 @@ class RudderSdkFlutterPlugin : FlutterPlugin, MethodCallHandler {
             val migration = v3Migration(application)
             // A bad configuration must fail before the migration moves the user to its write key.
             val configuration = arguments.toConfiguration(application)
-            return instances.create(writeKey, attachment(arguments)) {
+            val attached = instances.create(writeKey, attachment(arguments)) {
                 migration.runBeforeFirstDartStart(writeKey)
                 Analytics(configuration).addIntegrations(arguments.strings("integrations"))
             }.also { migration.closeFallback() }
+            recordLaunchDeepLink(writeKey)
+            return attached
         }
         if (method == "shutdown") {
             instances.detach(writeKey, attachment(arguments))
@@ -75,11 +100,23 @@ class RudderSdkFlutterPlugin : FlutterPlugin, MethodCallHandler {
         return null
     }
 
+    /** Sends the deep link of the current activity, which the Kotlin SDK misses when the activity is older than the instance. */
+    private fun recordLaunchDeepLink(writeKey: String) {
+        // A failed deep link event must not fail the start of the instance.
+        runCatching {
+            val activity = activity ?: return
+            val intent = activity.intent?.takeIf { it.data != null } ?: return
+            val properties = activity.deepLinkProperties(intent.data ?: return)
+            sentDeepLinks.afterDartCreate(intent, writeKey, instances, { it.tracksDeepLinks }) { it.track(DEEP_LINK_OPENED, properties) }
+        }.onFailure { Log.w(TAG, "Could not track the deep link that opened the app: $it") }
+    }
+
     private fun attachment(arguments: Map<String, Any?>) = Attachment(this, arguments.string("attachmentId"))
 
     private companion object {
         const val CHANNEL = "com.rudderstack.sdk.flutter/analytics"
         const val ERROR_CODE = "rudder_error"
+        const val TAG = "Rudder-Flutter"
     }
 }
 
