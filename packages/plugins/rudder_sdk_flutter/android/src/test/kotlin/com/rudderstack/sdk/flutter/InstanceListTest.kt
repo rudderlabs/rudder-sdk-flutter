@@ -203,6 +203,17 @@ class InstanceListTest {
     }
 
     @Test
+    fun `the write keys list holds only the keys whose instance Dart started or uses`() {
+        list.create(KEY, Attachment(engine1, "a"), starts("first"))
+        starts("native", "other-key")()
+        list.create("other-key", Attachment(engine1, "b")) { error("must use the native instance") }
+        assertEquals(setOf(KEY, "other-key"), list.writeKeys())
+
+        list.detach(KEY, Attachment(engine1, "a"))
+        assertEquals(setOf("other-key"), list.writeKeys())
+    }
+
+    @Test
     fun `write keys are independent`() {
         list.create(KEY, Attachment(engine1, "a"), starts("first"))
         list.create("other-key", Attachment(engine1, "a"), starts("second", "other-key"))

@@ -3,6 +3,7 @@ package com.rudderstack.sdk.flutter
 import android.app.Activity
 import android.app.Application
 import android.util.Log
+import java.util.concurrent.atomic.AtomicBoolean
 import com.rudderstack.sdk.kotlin.android.Analytics
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -27,6 +28,7 @@ class RudderSdkFlutterPlugin : FlutterPlugin, ActivityAware, MethodCallHandler {
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         application = binding.applicationContext as Application
+        if (deepLinkObserverAdded.compareAndSet(false, true)) application.registerActivityLifecycleCallbacks(DeepLinksTrackedByKotlin)
         channel = MethodChannel(binding.binaryMessenger, CHANNEL).also { it.setMethodCallHandler(this) }
         @Suppress("DEPRECATION")
         engine = binding.flutterEngine.also { it.addEngineLifecycleListener(restartListener) }
@@ -74,7 +76,7 @@ class RudderSdkFlutterPlugin : FlutterPlugin, ActivityAware, MethodCallHandler {
                 migration.runBeforeFirstDartStart(writeKey)
                 Analytics(configuration).addIntegrations(arguments.strings("integrations"))
             }.also { migration.closeFallback() }
-            recordLaunchDeepLink(writeKey, send = !attached && configuration.trackDeepLinks)
+            if (attached || configuration.trackDeepLinks) recordLaunchDeepLink(writeKey, send = !attached)
             return attached
         }
         if (method == "shutdown") {
@@ -119,8 +121,7 @@ class RudderSdkFlutterPlugin : FlutterPlugin, ActivityAware, MethodCallHandler {
         const val ERROR_CODE = "rudder_error"
         const val TAG = "Rudder-Flutter"
 
-        // One list for all engines, so a second engine cannot send the same deep link again for a write key.
-        val sentDeepLinks = SentDeepLinks()
+        val deepLinkObserverAdded = AtomicBoolean(false)
     }
 }
 

@@ -35,6 +35,20 @@ class LaunchDeepLinkTest {
     }
 
     @Test
+    fun `a deep link that Kotlin tracked while the key ran is not sent again after a shutdown and a new instance`() {
+        val sent = SentDeepLinks()
+        val newActivityIntent = Any()
+        val sends = mutableListOf<String>()
+
+        // A cached engine keeps its Dart objects, so Dart does not call create when this activity opens.
+        sent.recordAll(newActivityIntent, setOf(KEY))
+        sent.record(newActivityIntent, KEY) { sends += "same key after shutdown" }
+        sent.record(newActivityIntent, OTHER_KEY) { sends += "key that did not run when the activity opened" }
+
+        assertEquals(listOf("key that did not run when the activity opened"), sends)
+    }
+
+    @Test
     fun `the properties match the Kotlin SDK deep link event`() {
         val url = "myapp://open/product?utm_source=mail&empty=&blank=%20&url=other"
         val properties = deepLinkProperties(

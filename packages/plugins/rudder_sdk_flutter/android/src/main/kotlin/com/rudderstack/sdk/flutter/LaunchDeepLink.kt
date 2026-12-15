@@ -1,7 +1,9 @@
 package com.rudderstack.sdk.flutter
 
 import android.app.Activity
+import android.app.Application
 import android.net.Uri
+import android.os.Bundle
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -18,6 +20,26 @@ internal class SentDeepLinks {
         val first = synchronized(this) { writeKeysByIntent.getOrPut(intent) { mutableSetOf() }.add(writeKey) }
         if (first) send()
     }
+
+    fun recordAll(intent: Any, writeKeys: Collection<String>) = writeKeys.forEach { record(intent, it) }
+}
+
+/** One list for all engines, so no engine sends a deep link again that an instance already sent for its write key. */
+internal val sentDeepLinks = SentDeepLinks()
+
+/** The Kotlin SDK tracks the deep link of each activity that Android creates while an instance runs, so record it for those keys. */
+internal object DeepLinksTrackedByKotlin : Application.ActivityLifecycleCallbacks {
+    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+        val intent = activity.intent?.takeIf { it.data != null } ?: return
+        sentDeepLinks.recordAll(intent, instances.writeKeys())
+    }
+
+    override fun onActivityStarted(activity: Activity) = Unit
+    override fun onActivityResumed(activity: Activity) = Unit
+    override fun onActivityPaused(activity: Activity) = Unit
+    override fun onActivityStopped(activity: Activity) = Unit
+    override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+    override fun onActivityDestroyed(activity: Activity) = Unit
 }
 
 /** The same properties that the Kotlin SDK sends with its own deep link event. */
