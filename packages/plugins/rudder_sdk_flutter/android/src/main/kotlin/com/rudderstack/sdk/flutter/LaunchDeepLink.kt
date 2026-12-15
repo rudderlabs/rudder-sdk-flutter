@@ -10,6 +10,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.util.WeakHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 internal const val DEEP_LINK_OPENED = "Deep Link Opened"
 
@@ -22,20 +23,41 @@ internal class SentDeepLinks {
         val first = synchronized(this) { writeKeysByIntent.getOrPut(intent) { mutableSetOf() }.add(writeKey) }
         if (first) send()
     }
-
-    /** Records [intent] for each write key whose running instance tracks deep links, as the Kotlin SDK does for a new activity. */
-    fun recordTrackedByKotlin(intent: Any, tracksDeepLinksByWriteKey: Map<String, Boolean>) =
-        tracksDeepLinksByWriteKey.filterValues { it }.keys.forEach { record(intent, it) }
 }
+
+/** After a Dart create, sends the deep link of [intent] for an instance that Dart started, unless the record has it. A native instance tracked it itself. */
+internal fun <T : Any> SentDeepLinks.afterDartCreate(
+    intent: Any,
+    writeKey: String,
+    instances: InstanceList<T>,
+    tracksDeepLinks: (T) -> Boolean,
+    send: (T) -> Unit,
+) {
+    val instance = instances.find(writeKey) ?: return
+    if (!tracksDeepLinks(instance)) return
+    // Decided from the entry that runs now, because native code can replace the instance while Dart creates one.
+    if (instances.startedByDart(writeKey)) record(intent, writeKey) { send(instance) } else record(intent, writeKey)
+}
+
+/** Records [intent] for each write key whose running instance tracks deep links, as the Kotlin SDK does when an activity opens. */
+internal fun <T : Any> SentDeepLinks.recordForRunningInstances(intent: Any, instances: InstanceList<T>, tracksDeepLinks: (T) -> Boolean) =
+    instances.running().filterValues(tracksDeepLinks).keys.forEach { record(intent, it) }
 
 /** One list for all engines, so no engine sends a deep link again that an instance already sent for its write key. */
 internal val sentDeepLinks = SentDeepLinks()
+
+private val observerAdded = AtomicBoolean(false)
+
+internal fun Application.observeDeepLinksTrackedByKotlin() {
+    if (observerAdded.compareAndSet(false, true)) registerActivityLifecycleCallbacks(DeepLinksTrackedByKotlin)
+}
 
 /** The Kotlin SDK tracks the deep link of each activity that Android creates while an instance runs, so record it for those keys. */
 internal object DeepLinksTrackedByKotlin : Application.ActivityLifecycleCallbacks {
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
         val intent = activity.intent?.takeIf { it.data != null } ?: return
-        sentDeepLinks.recordTrackedByKotlin(intent, instances.running().mapValues { it.value.tracksDeepLinks })
+        // This runs inside Activity.onCreate, so an error must not reach the app.
+        runCatching { sentDeepLinks.recordForRunningInstances(intent, instances) { it.tracksDeepLinks } }
     }
 
     override fun onActivityStarted(activity: Activity) = Unit

@@ -35,67 +35,144 @@ class LaunchDeepLinkTest {
         assertEquals(listOf("other key"), sends)
     }
 
+    /** Runs the plugin's decision functions against a model of the Kotlin SDK, which tracks each activity created while a tracking instance runs. */
     @Nested
-    inner class NewActivityWhileAnInstanceRuns {
+    inner class Sequences {
         private inner class Instance(val tracksDeepLinks: Boolean)
 
-        // Stands in for the SDK registry, and for the native code that stops an instance.
-        private val runningInstances = mutableMapOf<String, Instance>()
-        private val list = InstanceList<Instance>(findRunning = ::findRunning) { runningInstances.values.remove(it) }
-        private val sent = SentDeepLinks()
-        private val intent = Any()
-        private val sends = mutableListOf<String>()
-
+        // Stands in for the Kotlin SDK registry. Native code starts and stops instances here directly.
+        private val registry = mutableMapOf<String, Instance>()
         private var nativeRunsCoreInstance = false
+        private val list = InstanceList<Instance>(findRunning = ::findRunning) { registry.values.remove(it) }
+        private val sent = SentDeepLinks()
+        private val events = mutableListOf<String>()
+        private val activity = Any()
+        private var attachmentId = 0
 
-        // As in the plugin, the lookup throws when native code runs a core instance, which is not an Android instance, for the key.
-        private fun findRunning(writeKey: String) =
-            if (writeKey == OTHER_KEY && nativeRunsCoreInstance) error("A core instance runs for this write key") else runningInstances[writeKey]
+        // Native code that claims the key but has not finished its start is not visible yet.
+        private var lookupsBeforeNativeStartEnds = 0
 
-        private fun dartStarts(tracksDeepLinks: Boolean, writeKey: String = KEY) =
-            list.create(writeKey, Attachment(Any(), writeKey)) { Instance(tracksDeepLinks).also { runningInstances[writeKey] = it } }
+        // As in the plugin, the lookup throws when native code runs a core instance, which is not an Android instance.
+        private fun findRunning(writeKey: String): Instance? {
+            if (writeKey == OTHER_KEY && nativeRunsCoreInstance) error("A core instance runs for this write key")
+            if (writeKey == KEY && lookupsBeforeNativeStartEnds > 0) return null.also { lookupsBeforeNativeStartEnds-- }
+            return registry[writeKey]
+        }
 
-        private fun activityOpens() = sent.recordTrackedByKotlin(intent, list.running().mapValues { it.value.tracksDeepLinks })
+        private fun nativeStarts(tracksDeepLinks: Boolean = true) { registry[KEY] = Instance(tracksDeepLinks) }
 
-        private fun newInstanceSends() = sent.record(intent, KEY) { sends += "new instance" }
+        private fun nativeStops() { registry.remove(KEY) }
+
+        // A core instance has no deep link tracking.
+        private fun nativeReplacesOtherKeyWithCoreInstance() {
+            registry[OTHER_KEY] = Instance(tracksDeepLinks = false)
+            nativeRunsCoreInstance = true
+        }
+
+        /** The Kotlin SDK sends for each running instance that tracks deep links, and the plugin observer records the same keys. */
+        private fun activityOpens() {
+            registry.filterValues { it.tracksDeepLinks }.keys.forEach { events += "$it by Kotlin" }
+            sent.recordForRunningInstances(activity, list) { it.tracksDeepLinks }
+        }
+
+        /** The plugin's create for [writeKey], from an engine that is attached to the deep link activity or to none. */
+        private fun dartCreates(writeKey: String = KEY, tracksDeepLinks: Boolean = true, inActivity: Boolean = true): Attachment {
+            val attachment = Attachment(Any(), "${attachmentId++}")
+            // The Kotlin SDK refuses a new instance while another one holds the key.
+            list.create(writeKey, attachment) { Instance(tracksDeepLinks).also { registry.putIfAbsent(writeKey, it) } }
+            if (inActivity) sent.afterDartCreate(activity, writeKey, list, { it.tracksDeepLinks }) { events += "$writeKey by plugin" }
+            return attachment
+        }
+
+        private fun dartShutsDown(attachment: Attachment, writeKey: String = KEY) = list.detach(writeKey, attachment)
 
         @Test
-        fun `a deep link that the running instance tracked is not sent again by a new instance`() {
-            dartStarts(tracksDeepLinks = true)
+        fun `a Dart start in the deep link activity sends once, and a shutdown and a new instance do not send again`() {
             activityOpens()
-            newInstanceSends()
+            dartShutsDown(dartCreates())
+            dartCreates()
 
-            assertEquals(emptyList(), sends)
+            assertEquals(listOf("$KEY by plugin"), events)
+        }
+
+        @Test
+        fun `with a cached engine, the deep link of a new activity goes out once from Kotlin`() {
+            val cachedEngine = dartCreates(inActivity = false)
+            activityOpens()
+            dartShutsDown(cachedEngine)
+            dartCreates()
+
+            assertEquals(listOf("$KEY by Kotlin"), events)
+        }
+
+        @Test
+        fun `when a headless engine starts the instance after the activity, the activity engine sends the deep link`() {
+            activityOpens()
+            dartCreates(inActivity = false)
+            dartCreates()
+
+            assertEquals(listOf("$KEY by plugin"), events)
+        }
+
+        @Test
+        fun `a native start goes out once from Kotlin, also after native code stops it and Dart starts the key`() {
+            nativeStarts()
+            activityOpens()
+            dartCreates()
+            nativeStops()
+            dartCreates()
+
+            assertEquals(listOf("$KEY by Kotlin"), events)
+        }
+
+        @Test
+        fun `after native code stops a Dart instance, a new Dart instance sends the deep link`() {
+            dartCreates(inActivity = false)
+            nativeStops()
+            activityOpens()
+            dartCreates()
+
+            assertEquals(listOf("$KEY by plugin"), events)
+        }
+
+        @Test
+        fun `an instance with tracking off records nothing, so a later instance with tracking on sends it`() {
+            val off = dartCreates(tracksDeepLinks = false, inActivity = false)
+            activityOpens()
+            dartShutsDown(off)
+            dartCreates(tracksDeepLinks = true)
+
+            assertEquals(listOf("$KEY by plugin"), events)
+        }
+
+        @Test
+        fun `a Dart start with tracking off sends nothing`() {
+            activityOpens()
+            dartCreates(tracksDeepLinks = false)
+
+            assertEquals(emptyList(), events)
+        }
+
+        @Test
+        fun `when native code finishes its start during a Dart create, only Kotlin sends the deep link`() {
+            nativeStarts()
+            activityOpens()
+            lookupsBeforeNativeStartEnds = 2
+            dartCreates()
+
+            assertEquals(listOf("$KEY by Kotlin"), events)
         }
 
         @Test
         fun `a key whose lookup throws does not stop the record for the other keys`() {
-            dartStarts(tracksDeepLinks = true)
-            dartStarts(tracksDeepLinks = true, writeKey = OTHER_KEY)
-            nativeRunsCoreInstance = true
+            val first = dartCreates(inActivity = false)
+            dartCreates(writeKey = OTHER_KEY, inActivity = false)
+            nativeReplacesOtherKeyWithCoreInstance()
             activityOpens()
-            newInstanceSends()
+            dartShutsDown(first)
+            dartCreates()
 
-            assertEquals(emptyList(), sends)
-        }
-
-        @Test
-        fun `after native code stops the instance, a new instance sends the deep link`() {
-            dartStarts(tracksDeepLinks = true)
-            runningInstances.remove(KEY)
-            activityOpens()
-            newInstanceSends()
-
-            assertEquals(listOf("new instance"), sends)
-        }
-
-        @Test
-        fun `when the running instance does not track deep links, a new instance that tracks them sends it`() {
-            dartStarts(tracksDeepLinks = false)
-            activityOpens()
-            newInstanceSends()
-
-            assertEquals(listOf("new instance"), sends)
+            assertEquals(listOf("$KEY by Kotlin"), events)
         }
     }
 
