@@ -38,8 +38,10 @@ internal class InstanceList<T : Any>(private val findRunning: (String) -> T?, pr
         findRunning(writeKey)?.let { use(writeKey, it).instance } ?: known.instance
     }
 
-    /** The write keys whose instance Dart started or uses, while it runs. */
-    fun writeKeys(): Set<String> = synchronized(this) { byWriteKey.keys.toSet() }
+    /** The instance that runs now for each write key that Dart started or uses. A key whose instance stopped is left out. */
+    fun running(): Map<String, T> = synchronized(this) {
+        byWriteKey.keys.mapNotNull { writeKey -> findRunning(writeKey)?.let { writeKey to it } }.toMap()
+    }
 
     /** [attachment] lets go of its instance. The instance stops when Dart started it and no attachment is left. */
     fun detach(writeKey: String, attachment: Attachment) {

@@ -106,9 +106,9 @@ class RudderSdkFlutterPlugin : FlutterPlugin, ActivityAware, MethodCallHandler {
         runCatching {
             val activity = activity ?: return
             val intent = activity.intent?.takeIf { it.data != null } ?: return
-            // An instance that Dart attaches to tracked this deep link itself, so a later start must not send it.
-            if (!send) return sentDeepLinks.record(intent, writeKey)
             val analytics = instances.find(writeKey) ?: return
+            // An instance that Dart attaches to tracked this deep link itself, if it tracks deep links, so a later start must not send it.
+            if (!send) return sentDeepLinks.recordTrackedByKotlin(intent, mapOf(writeKey to analytics.tracksDeepLinks))
             val properties = activity.deepLinkProperties(intent.data ?: return)
             sentDeepLinks.record(intent, writeKey) { analytics.track(DEEP_LINK_OPENED, properties) }
         }.onFailure { Log.w(TAG, "Could not track the deep link that opened the app: $it") }

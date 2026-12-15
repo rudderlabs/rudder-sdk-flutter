@@ -4,6 +4,8 @@ import android.app.Activity
 import android.app.Application
 import android.net.Uri
 import android.os.Bundle
+import com.rudderstack.sdk.kotlin.android.Analytics
+import com.rudderstack.sdk.kotlin.android.Configuration
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -21,7 +23,9 @@ internal class SentDeepLinks {
         if (first) send()
     }
 
-    fun recordAll(intent: Any, writeKeys: Collection<String>) = writeKeys.forEach { record(intent, it) }
+    /** Records [intent] for each write key whose running instance tracks deep links, as the Kotlin SDK does for a new activity. */
+    fun recordTrackedByKotlin(intent: Any, tracksDeepLinksByWriteKey: Map<String, Boolean>) =
+        tracksDeepLinksByWriteKey.filterValues { it }.keys.forEach { record(intent, it) }
 }
 
 /** One list for all engines, so no engine sends a deep link again that an instance already sent for its write key. */
@@ -31,7 +35,9 @@ internal val sentDeepLinks = SentDeepLinks()
 internal object DeepLinksTrackedByKotlin : Application.ActivityLifecycleCallbacks {
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
         val intent = activity.intent?.takeIf { it.data != null } ?: return
-        sentDeepLinks.recordAll(intent, instances.writeKeys())
+        // A non-Android core instance makes the lookup throw. The Kotlin SDK tracks nothing for it either.
+        val running = runCatching { instances.running() }.getOrDefault(emptyMap())
+        sentDeepLinks.recordTrackedByKotlin(intent, running.mapValues { it.value.tracksDeepLinks })
     }
 
     override fun onActivityStarted(activity: Activity) = Unit
@@ -50,6 +56,9 @@ internal fun deepLinkProperties(url: String, queryParameters: Map<String, String
     }
     put("url", url)
 }
+
+internal val Analytics.tracksDeepLinks: Boolean
+    get() = (configuration as? Configuration)?.trackDeepLinks == true
 
 internal fun Activity.deepLinkProperties(uri: Uri): JsonObject {
     val queryParameters = if (uri.isHierarchical) uri.queryParameterNames.associateWith { uri.getQueryParameter(it) } else emptyMap()

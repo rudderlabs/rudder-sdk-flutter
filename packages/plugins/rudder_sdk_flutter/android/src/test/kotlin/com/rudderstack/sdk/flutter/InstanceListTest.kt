@@ -203,14 +203,15 @@ class InstanceListTest {
     }
 
     @Test
-    fun `the write keys list holds only the keys whose instance Dart started or uses`() {
+    fun `running lists the instance that runs for each key that Dart uses, and leaves out a stopped one`() {
         list.create(KEY, Attachment(engine1, "a"), starts("first"))
-        starts("native", "other-key")()
+        val native = starts("native", "other-key")()
         list.create("other-key", Attachment(engine1, "b")) { error("must use the native instance") }
-        assertEquals(setOf(KEY, "other-key"), list.writeKeys())
+        assertEquals(mapOf(KEY to list.find(KEY), "other-key" to native), list.running())
 
+        synchronized(running) { running.remove("other-key") }
         list.detach(KEY, Attachment(engine1, "a"))
-        assertEquals(setOf("other-key"), list.writeKeys())
+        assertEquals(emptyMap(), list.running())
     }
 
     @Test

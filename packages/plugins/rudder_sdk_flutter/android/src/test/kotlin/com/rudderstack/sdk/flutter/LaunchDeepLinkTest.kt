@@ -3,6 +3,7 @@ package com.rudderstack.sdk.flutter
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.Nested
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -34,18 +35,51 @@ class LaunchDeepLinkTest {
         assertEquals(listOf("other key"), sends)
     }
 
-    @Test
-    fun `a deep link that Kotlin tracked while the key ran is not sent again after a shutdown and a new instance`() {
-        val sent = SentDeepLinks()
-        val newActivityIntent = Any()
-        val sends = mutableListOf<String>()
+    @Nested
+    inner class NewActivityWhileAnInstanceRuns {
+        private inner class Instance(val tracksDeepLinks: Boolean)
 
-        // A cached engine keeps its Dart objects, so Dart does not call create when this activity opens.
-        sent.recordAll(newActivityIntent, setOf(KEY))
-        sent.record(newActivityIntent, KEY) { sends += "same key after shutdown" }
-        sent.record(newActivityIntent, OTHER_KEY) { sends += "key that did not run when the activity opened" }
+        // Stands in for the SDK registry, and for the native code that stops an instance.
+        private val runningInstances = mutableMapOf<String, Instance>()
+        private val list = InstanceList<Instance>(findRunning = { runningInstances[it] }) { runningInstances.values.remove(it) }
+        private val sent = SentDeepLinks()
+        private val intent = Any()
+        private val sends = mutableListOf<String>()
 
-        assertEquals(listOf("key that did not run when the activity opened"), sends)
+        private fun dartStarts(tracksDeepLinks: Boolean) =
+            list.create(KEY, Attachment(Any(), "a")) { Instance(tracksDeepLinks).also { runningInstances[KEY] = it } }
+
+        private fun activityOpens() = sent.recordTrackedByKotlin(intent, list.running().mapValues { it.value.tracksDeepLinks })
+
+        private fun newInstanceSends() = sent.record(intent, KEY) { sends += "new instance" }
+
+        @Test
+        fun `a deep link that the running instance tracked is not sent again by a new instance`() {
+            dartStarts(tracksDeepLinks = true)
+            activityOpens()
+            newInstanceSends()
+
+            assertEquals(emptyList(), sends)
+        }
+
+        @Test
+        fun `after native code stops the instance, a new instance sends the deep link`() {
+            dartStarts(tracksDeepLinks = true)
+            runningInstances.remove(KEY)
+            activityOpens()
+            newInstanceSends()
+
+            assertEquals(listOf("new instance"), sends)
+        }
+
+        @Test
+        fun `when the running instance does not track deep links, a new instance that tracks them sends it`() {
+            dartStarts(tracksDeepLinks = false)
+            activityOpens()
+            newInstanceSends()
+
+            assertEquals(listOf("new instance"), sends)
+        }
     }
 
     @Test
