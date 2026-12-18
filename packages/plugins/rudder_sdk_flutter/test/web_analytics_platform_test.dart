@@ -398,6 +398,74 @@ void main() {
       ]);
     });
 
+    test(
+      'queued consent and page options keep their values at call time',
+      () async {
+        final analytics = Analytics(
+          Configuration(
+            writeKey: 'key-1',
+            dataPlaneUrl: 'https://dp.example',
+            consentManagement: const ConsentManagementConfiguration(
+              enabled: true,
+            ),
+            web: const WebConfiguration(
+              loadOptions: {'setCookieDomain': 'example.com'},
+            ),
+          ),
+        );
+        final denied = ['ads'];
+        final campaign = {'name': 'spring'};
+        analytics.setConsent(
+          ConsentManagementOptions(deniedConsentIds: denied),
+        );
+        analytics.screen(
+          'Receipt',
+          options: RudderOption(customContext: {'campaign': campaign}),
+        );
+        denied.clear();
+        campaign['name'] = 'summer';
+        await analytics.shutdown();
+
+        expect(_calls(), [
+          [
+            'load',
+            'key-1',
+            'https://dp.example',
+            {
+              'logLevel': 'NONE',
+              'sessions': {'autoTrack': true, 'timeout': 300000},
+              'consentManagement': {
+                'enabled': true,
+                'provider': 'custom',
+                'allowedConsentIds': [],
+                'deniedConsentIds': [],
+              },
+              'setCookieDomain': 'example.com',
+            },
+          ],
+          [
+            'consent',
+            {
+              'consentManagement': {
+                'allowedConsentIds': [],
+                'deniedConsentIds': ['ads'],
+              },
+            },
+          ],
+          [
+            'page',
+            'Receipt',
+            <String, Object?>{},
+            {
+              'context': {
+                'campaign': {'name': 'spring'},
+              },
+            },
+          ],
+        ]);
+      },
+    );
+
     test('setConsent is sent as consent', () async {
       await Analytics(config()).setConsent(
         const ConsentManagementOptions(
